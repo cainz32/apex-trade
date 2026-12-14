@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Crown, Plus, Search, Star } from 'lucide-react';
 import type { Trade } from '../lib/store';
 import { toggleStar, useData } from '../lib/store';
-import { fmtMoney, fmtR, net, rOf, sessionOf } from '../lib/stats';
+import { fmtMoney, fmtR, net, rOf, sessionFor } from '../lib/stats';
 import { Modal } from '../components/ui';
 import TradeForm from '../components/TradeForm';
 import TradeView from '../components/TradeView';
@@ -35,7 +35,7 @@ export default function Showcase({ all }: { all: Trade[] }) {
               <button className="star on" onClick={(e) => { e.stopPropagation(); toggleStar(t.id); }} title="Tirar da Vitrine" aria-label="Tirar da Vitrine"><Star size={14} /></button></div>
             <div className="sc-body">
               <div className="sc-top"><b>{t.symbol}</b><span className={`side ${t.side === 'Compra' ? 'b' : 's'}`}>{t.side === 'Compra' ? 'COMPRA' : 'VENDA'}</span><span className="muted">{acc(t.accountId)}</span><span className="sp" /><b className={net(t) >= 0 ? 'pos' : 'neg'}>{fmtMoney(net(t), cur, true)}</b></div>
-              <div className="sc-meta"><span>{new Date(t.open).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: '2-digit' })}</span><span>{sessionOf(t.open)}</span>{rOf(t) !== null && <span>{fmtR(rOf(t))}</span>}</div>
+              <div className="sc-meta"><span>{new Date(t.open).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: '2-digit' })}</span><span>{sessionFor(t)}</span>{rOf(t) !== null && <span>{fmtR(rOf(t))}</span>}</div>
               <div className="sc-tags">{t.setup && <span className="tag blue">{t.setup}</span>}{t.tags.map((x) => <span key={x} className="tag">{x}</span>)}</div>
               {t.notes && <p>{t.notes}</p>}
             </div>

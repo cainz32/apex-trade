@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Pencil, Star } from 'lucide-react';
 import type { Trade } from '../lib/store';
 import { toggleStar, useData } from '../lib/store';
-import { fmtMoney, fmtR, net, rOf, sessionOf } from '../lib/stats';
+import { fmtMoney, fmtR, net, rOf, sessionFor } from '../lib/stats';
 import { Modal } from './ui';
 import TradeChart from './TradeChart';
 
@@ -32,7 +32,7 @@ export default function TradeView({ list, start, onClose, onEdit }: { list: Trad
           <span className={`side ${t.side === 'Compra' ? 'b' : 's'}`}>{t.side === 'Compra' ? 'COMPRA' : 'VENDA'}</span>
           <b className={`tv-net ${n >= 0 ? 'pos' : 'neg'}`}>{fmtMoney(n, cur, true)}</b>
           {r !== null && <span className="chip">{fmtR(r)}</span>}
-          <span className="muted">{new Date(t.open).toLocaleString('pt-BR', { dateStyle: 'medium', timeStyle: 'short' })} · {sessionOf(t.open)}{acc ? ` · ${acc}` : ''}</span>
+          <span className="muted">{new Date(t.open).toLocaleString('pt-BR', { dateStyle: 'medium', timeStyle: 'short' })} · {sessionFor(t)}{acc ? ` · ${acc}` : ''}</span>
         </div>
         <TradeChart key={t.id} trade={t} />
         <div className="tv-nums">

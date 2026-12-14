@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Trade } from '../lib/store';
 import { useData } from '../lib/store';
-import { WEEKDAYS, breakdown, fmtMoney, fmtPct, fmtR, hourOf, monthKey, net, sessionOf, summarize, weekdayOf } from '../lib/stats';
+import { WEEKDAYS, breakdown, fmtMoney, fmtPct, fmtR, hourOf, monthKey, net, sessionFor, summarize, weekdayOf } from '../lib/stats';
 import { marketOf } from '../lib/catalog';
 import { Bars, Columns } from '../components/charts';
 import { Card } from '../components/ui';
@@ -16,7 +16,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
       case 'Ativos': return t.symbol;
       case 'Mercados': return marketOf(t.symbol, d.customAssets);
       case 'Setups': return t.setup ?? 'Sem setup';
-      case 'Sessões': return sessionOf(t.open);
+      case 'Sessões': return sessionFor(t);
       case 'Horários': return `${String(hourOf(t.open)).padStart(2, '0')}h`;
       case 'Dias da semana': return WEEKDAYS[weekdayOf(t.open)];
       case 'Erros': return t.mistakes.length ? t.mistakes : 'Sem erro';

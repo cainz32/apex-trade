@@ -1,3 +1,4 @@
+import { sessionOf, tradingDay } from '../lib/stats';
 import { useMemo, useState } from 'react';
 import { ImagePlus, Star, Trash2 } from 'lucide-react';
 import { ASSETS, EMOTIONS, MISTAKES, marketOf } from '../lib/catalog';
@@ -50,6 +51,9 @@ export default function TradeForm({ trade, onClose }: { trade?: Trade; onClose: 
         <Field label="Lado" span={2}><div className="seg">{(['Compra', 'Venda'] as const).map((s) => <button key={s} type="button" className={t.side === s ? `on ${s === 'Compra' ? 'buy' : 'sell'}` : ''} onClick={() => set({ side: s })}>{s}</button>)}</div></Field>
         <Field label="Entrada (data e hora)" span={3}><input type="datetime-local" value={toLocal(t.open)} onChange={(e) => { const v = fromLocal(e.target.value); if (v) set({ open: v }); }} /></Field>
         <Field label="Saída (data e hora)" span={3}><input type="datetime-local" value={toLocal(t.close)} onChange={(e) => set({ close: fromLocal(e.target.value) || undefined })} /></Field>
+        <Field label="Sessão" span={6} hint={`${t.session ? 'Escolhida por você' : `Pelo horário: ${sessionOf(t.open)}`} · conta no dia ${tradingDay(t.open).split('-').reverse().join('/')} (o dia vira às 18h de Nova York)`}>
+          <div className="seg ses-seg">{([['', 'Auto'], ['Ásia', 'Ásia'], ['Londres', 'Londres'], ['Nova York', 'NY']] as const).map(([k, n]) => <button key={k || 'auto'} type="button" className={(t.session ?? '') === k ? 'on' : ''} onClick={() => set({ session: (k || undefined) as Trade['session'] })}>{n}</button>)}</div>
+        </Field>
         <Field label={asset?.market === 'Futuros' || asset?.market === 'Agrícolas' ? 'Contratos' : 'Lote'}><input value={txt.qty} onChange={(e) => setTxt({ ...txt, qty: e.target.value })} /></Field>
         <Field label="Preço de entrada"><input value={txt.entry} onChange={(e) => setTxt({ ...txt, entry: e.target.value })} /></Field>
         <Field label="Preço de saída"><input value={txt.exit} onChange={(e) => setTxt({ ...txt, exit: e.target.value })} /></Field>

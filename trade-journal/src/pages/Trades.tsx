@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search, Star } from 'lucide-react';
 import type { Trade } from '../lib/store';
 import { toggleStar, useData } from '../lib/store';
-import { fmtMoney, fmtR, net, rOf, sessionOf, summarize, fmtPct } from '../lib/stats';
+import { fmtMoney, fmtR, net, rOf, sessionFor, summarize, fmtPct } from '../lib/stats';
 import { marketOf } from '../lib/catalog';
 import { Card } from '../components/ui';
 import TradeForm from '../components/TradeForm';
@@ -39,7 +39,7 @@ export default function Trades({ trades }: { trades: Trade[] }) {
               <td className="star-td"><button className={`star ${t.starred ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleStar(t.id); }} title={t.starred ? 'Tirar da Vitrine' : 'Fixar na Vitrine'} aria-label="Vitrine"><Star size={13} /></button></td>
               <td>{new Date(t.open).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>{acc(t.accountId)}</td><td><b>{t.symbol}</b>{t.images.length > 0 && <span className="clip" title="Tem print">📷</span>}</td>
               <td className="muted">{marketOf(t.symbol, d.customAssets)}</td><td><span className={`side ${t.side === 'Compra' ? 'b' : 's'}`}>{t.side}</span></td><td>{t.qty}</td><td>{t.entry ?? '—'}</td><td>{t.exit ?? '—'}</td>
-              <td className="muted">{sessionOf(t.open)}</td><td>{t.setup ?? '—'}</td><td>{t.mistakes.map((m) => <span key={m} className="tag bad">{m}</span>)}</td>
+              <td className="muted">{sessionFor(t)}</td><td>{t.setup ?? '—'}</td><td>{t.mistakes.map((m) => <span key={m} className="tag bad">{m}</span>)}</td>
               <td>{fmtR(rOf(t))}</td><td className={net(t) >= 0 ? 'pos' : 'neg'}><b>{fmtMoney(net(t), cur, true)}</b></td>
             </tr>))}</tbody>
         </table>

@@ -1,6 +1,6 @@
 /** Coach do diário: respostas tiradas só dos seus trades, calculadas no PC (sem internet, sem custo). */
 import type { Data, Trade } from './store';
-import { accountState, breakdown, dayKey, fmtMoney, fmtPct, fmtR, groupBy, hourOf, insights, isLoss, net, sessionOf, summarize, WEEKDAYS, weekdayOf } from './stats';
+import { accountState, breakdown, dayKey, fmtMoney, fmtPct, fmtR, groupBy, hourOf, insights, isLoss, net, sessionFor, summarize, WEEKDAYS, weekdayOf } from './stats';
 
 export interface Answer { title: string; lines: string[]; bars?: { key: string; value: number }[]; pct?: boolean; tone?: 'good' | 'bad' | 'tip' }
 
@@ -22,7 +22,7 @@ function leaks(trades: Trade[], d: Data): Answer {
   const a = summarize(after); if (after.length >= 2 && a.net < 0) items.push({ key: 'Trade logo depois de loss', value: a.net });
   const extra: Trade[] = []; for (const l of groupBy(sorted, (t) => dayKey(t.open)).values()) extra.push(...l.slice(d.settings.maxTradesDay || 3));
   const e = summarize(extra); if (extra.length >= 2 && e.net < 0) items.push({ key: `Depois do ${d.settings.maxTradesDay || 3}º trade do dia`, value: e.net });
-  const ses = breakdown(trades, (t) => sessionOf(t.open)).filter((r) => r.count >= 3 && r.net < 0).pop(); if (ses) items.push({ key: `Sessão ${ses.key}`, value: ses.net });
+  const ses = breakdown(trades, (t) => sessionFor(t)).filter((r) => r.count >= 3 && r.net < 0).pop(); if (ses) items.push({ key: `Sessão ${ses.key}`, value: ses.net });
   const sym = breakdown(trades, (t) => t.symbol).filter((r) => r.count >= 3 && r.net < 0).pop(); if (sym) items.push({ key: `Ativo ${sym.key}`, value: sym.net });
   const out = trades.filter((t) => t.planFollowed === false); const o = summarize(out); if (out.length >= 2 && o.net < 0) items.push({ key: 'Fora do plano', value: o.net });
   items.sort((x, y) => x.value - y.value);
@@ -66,7 +66,7 @@ function best(trades: Trade[], d: Data): Answer {
   const cur = d.settings.currency;
   if (trades.length < 5) return { title: 'Ainda faltam trades', lines: ['Com mais operações eu monto o seu cenário A+.'], tone: 'tip' };
   const pick = (fn: (t: Trade) => string) => breakdown(trades, fn).filter((r) => r.count >= 3 && r.key)[0];
-  const parts = [['setup', pick((t) => t.setup ?? '')], ['ativo', pick((t) => t.symbol)], ['sessão', pick((t) => sessionOf(t.open))], ['dia', pick((t) => WEEKDAYS[weekdayOf(t.open)])], ['horário', pick((t) => `${String(hourOf(t.open)).padStart(2, '0')}h`)]] as const;
+  const parts = [['setup', pick((t) => t.setup ?? '')], ['ativo', pick((t) => t.symbol)], ['sessão', pick((t) => sessionFor(t))], ['dia', pick((t) => WEEKDAYS[weekdayOf(t.open)])], ['horário', pick((t) => `${String(hourOf(t.open)).padStart(2, '0')}h`)]] as const;
   const ok = parts.filter(([, r]) => r && r.net > 0);
   if (!ok.length) return { title: 'Nenhum cenário positivo ainda', lines: ['Nenhum grupo com 3+ trades está no lucro. Reduza o risco e foque em um setup só.'], tone: 'bad' };
   return { title: 'Seu cenário A+', tone: 'good', bars: ok.map(([k, r]) => ({ key: `${k}: ${r!.key}`, value: r!.net })),
@@ -120,7 +120,7 @@ function payout(d: Data): Answer {
 
 function today(d: Data): Answer {
   const accs = d.accounts.filter((a) => a.status === 'Ativa' && a.dailyLoss > 0);
-  const cur = d.settings.currency; const t = new Date().toISOString().slice(0, 10);
+  const cur = d.settings.currency; const t = dayKey(new Date().toISOString());
   const todayNet = d.trades.filter((x) => dayKey(x.open) === t).reduce((s, x) => s + net(x), 0);
   const lines = accs.map((a) => { const st = accountState(a, d.trades); return `${a.name}: pode perder mais ${fmtMoney(Math.max(0, a.dailyLoss + Math.min(0, st.todayNet)), a.currency)} hoje (limite ${fmtMoney(a.dailyLoss, a.currency)}).`; });
   if (d.settings.maxLossDay) lines.push(`Seu limite pessoal: ${fmtMoney(d.settings.maxLossDay, cur)}. Hoje: ${fmtMoney(todayNet, cur, true)}. Sobra ${fmtMoney(Math.max(0, d.settings.maxLossDay + Math.min(0, todayNet)), cur)}.`);

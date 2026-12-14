@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import type { Trade } from '../lib/store';
 import { useData } from '../lib/store';
 import { activeCount, type Filter } from '../lib/filters';
-import { breakdown, dayKey, fmtDur, fmtMoney, fmtNum, fmtPct, fmtR, holdMin, hourOf, insights, isLoss, isWin, net, rOf, sessionOf, shortMoney, summarize, weekdayOf } from '../lib/stats';
+import { breakdown, dayKey, fmtDur, fmtMoney, fmtNum, fmtPct, fmtR, holdMin, hourOf, insights, isLoss, isWin, net, rOf, sessionFor, shortMoney, summarize, weekdayOf } from '../lib/stats';
 import { Bars, Columns, Equity } from '../components/charts';
 import MonthCalendar from '../components/MonthCalendar';
 import Reports from './Reports';
@@ -66,7 +66,7 @@ function Time({ trades }: { trades: Trade[] }) {
   const days = [1, 2, 3, 4, 5, ...(trades.some((t) => [0, 6].includes(weekdayOf(t.open))) ? [6, 0] : [])];
   const hours = trades.length ? (() => { const hs = trades.map((t) => hourOf(t.open)); return Array.from({ length: Math.max(...hs) - Math.min(...hs) + 1 }, (_, i) => Math.min(...hs) + i); })() : [];
   const mx = Math.max(1, ...[...cells.values()].map((c) => Math.abs(c.net)));
-  const sessions = (['Ásia', 'Londres', 'Nova York'] as const).map((k) => { const l = trades.filter((t) => sessionOf(t.open) === k); const s = summarize(l); const hw = l.filter(isWin).map(holdMin).filter((x): x is number => x !== null); const hl = l.filter(isLoss).map(holdMin).filter((x): x is number => x !== null); const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null); return { k, s, hw: avg(hw), hl: avg(hl) }; });
+  const sessions = (['Ásia', 'Londres', 'Nova York'] as const).map((k) => { const l = trades.filter((t) => sessionFor(t) === k); const s = summarize(l); const hw = l.filter(isWin).map(holdMin).filter((x): x is number => x !== null); const hl = l.filter(isLoss).map(holdMin).filter((x): x is number => x !== null); const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null); return { k, s, hw: avg(hw), hl: avg(hl) }; });
   const buckets: [string, (m: number) => boolean][] = [['< 1min', (m) => m < 1], ['1–5min', (m) => m < 5], ['5–15min', (m) => m < 15], ['15–60min', (m) => m < 60], ['1–4h', (m) => m < 240], ['> 4h', () => true]];
   const byHold = buckets.map(([k]) => ({ key: k, net: 0 }));
   for (const t of trades) { const m = holdMin(t); if (m === null) continue; const i = buckets.findIndex(([, f]) => f(m)); byHold[i].net += net(t); }

@@ -1,3 +1,4 @@
+import { tradingDay } from './stats';
 /** Dados do diário: tudo num objeto só, salvo no seu PC (arquivo journal.json) pelo app do Windows.
  *  No navegador (testes) usa o armazenamento local. */
 import { useSyncExternalStore } from 'react';
@@ -21,6 +22,7 @@ export interface Trade {
   pnl: number; fees: number; risk?: number; setup?: string; mistakes: string[]; tags: string[];
   emotion?: string; rating?: number; planFollowed?: boolean; notes?: string; images: string[];
   source: 'manual' | 'apex' | 'csv'; extId?: string;
+  /** Sessão escolhida à mão (senão vem do horário). */ session?: 'Ásia' | 'Londres' | 'Nova York';
   /** Nome do ativo na corretora (ex.: GER40.cash), para buscar as velas do gráfico. */
   rawSymbol?: string;
   /** Fixado na Vitrine (seus melhores trades). */
@@ -156,6 +158,6 @@ export const remove = (key: 'firms' | 'accounts' | 'trades' | 'money' | 'investm
 
 export const setSettings = (p: Partial<Settings>) => update((x) => ({ ...x, settings: { ...x.settings, ...p } }));
 export const setLook = (p: Partial<Look>) => update((x) => ({ ...x, settings: { ...x.settings, look: { ...x.settings.look, ...p } } }));
-export const todayKey = () => { const x = new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+export const todayKey = () => tradingDay(new Date().toISOString());
 export const setDiary = (day: string, p: Partial<DiaryDay>) => update((x) => ({ ...x, diary: { ...x.diary, [day]: { ...(x.diary[day] ?? { date: day }), ...p } } }));
 export const toggleStar = (id: string) => update((x) => ({ ...x, trades: x.trades.map((t) => (t.id === id ? { ...t, starred: !t.starred } : t)) }));

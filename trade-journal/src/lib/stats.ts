@@ -9,12 +9,26 @@ export const setBeBand = (v: number) => { BE = Math.max(0, v || 0); };
 export const isWin = (t: Trade) => net(t) > BE;
 export const isLoss = (t: Trade) => net(t) < -BE;
 export const rOf = (t: Trade) => (t.risk && t.risk > 0 ? net(t) / t.risk : null);
-export const dayKey = (iso: string) => iso.slice(0, 10);
+/** Dia de trading: segue o pregão dos futuros (vira às 18h de Nova York). Uma operação às 18h ou depois conta no dia seguinte. */
+const NY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
+const dayCache = new Map<string, string>();
+export const ROLL_HOUR = 18;
+export function tradingDay(iso: string): string {
+  const hit = dayCache.get(iso); if (hit) return hit;
+  const ms = Date.parse(iso); if (!Number.isFinite(ms)) return iso.slice(0, 10);
+  const p = Object.fromEntries(NY.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+  let k = `${p.year}-${p.month}-${p.day}`;
+  if (Number(p.hour) >= ROLL_HOUR) { const n = new Date(Date.UTC(+p.year, +p.month - 1, +p.day + 1)); k = n.toISOString().slice(0, 10); }
+  if (dayCache.size > 20000) dayCache.clear(); dayCache.set(iso, k); return k;
+}
+export const dayKey = (iso: string) => tradingDay(iso);
 export const monthKey = (iso: string) => iso.slice(0, 7);
 export const hourOf = (iso: string) => new Date(iso).getHours();
 export const weekdayOf = (iso: string) => new Date(iso).getDay();
 export const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
+/** Sessão escolhida no trade; se não escolheu, pelo horário. */
+export const sessionFor = (t: Trade): 'Ásia' | 'Londres' | 'Nova York' => t.session || sessionOf(t.open);
 /** Sessão pelo horário UTC da entrada. */
 export function sessionOf(iso: string): 'Ásia' | 'Londres' | 'Nova York' {
   const h = new Date(iso).getUTCHours();
@@ -111,7 +125,7 @@ export function insights(trades: Trade[], d: Data): Insight[] {
   }
   // sessão / hora / dia / ativo / setup
   const dims: [string, (t: Trade) => string][] = [
-    ['sessão', (t) => sessionOf(t.open)], ['dia da semana', (t) => WEEKDAYS[weekdayOf(t.open)]],
+    ['sessão', (t) => sessionFor(t)], ['dia da semana', (t) => WEEKDAYS[weekdayOf(t.open)]],
     ['horário', (t) => `${String(hourOf(t.open)).padStart(2, '0')}h`], ['ativo', (t) => t.symbol], ['setup', (t) => t.setup ?? ''],
     ['mercado', (t) => marketOf(t.symbol, d.customAssets)],
   ];
@@ -164,4 +178,4 @@ export const fmtNum = (v: number, dec = 2) => (v === Infinity ? '∞' : v.toLoca
 export const holdMin = (t: Trade) => (t.close ? Math.max(0, (Date.parse(t.close) - Date.parse(t.open)) / 60000) : null);
 export const fmtDur = (m: number) => (m < 1 ? `${Math.round(m * 60)}s` : m < 60 ? `${Math.round(m)}min` : m < 1440 ? `${Math.floor(m / 60)}h${String(Math.round(m % 60)).padStart(2, '0')}` : `${(m / 1440).toFixed(1).replace('.', ',')}d`);
 /** Dia local (AAAA-MM-DD) da entrada. */
-export const localDay = (iso: string) => { const x = new Date(iso); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+export const localDay = (iso: string) => tradingDay(iso);
