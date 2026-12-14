@@ -1,0 +1,31 @@
+name: Limpar artifacts antigos
+
+# Apaga as cópias de instalador guardadas em "artifacts" pelas builds antigas: elas enchiam a cota
+# de armazenamento do Actions e faziam a build falhar. Os instaladores continuam em Releases.
+# Roda quando este arquivo muda e também pode ser rodado à mão (Actions > Limpar artifacts antigos).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/limpar-artifacts.yml
+
+permissions:
+  actions: write
+
+jobs:
+  limpar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            let apagados = 0, bytes = 0;
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+              owner: context.repo.owner, repo: context.repo.repo, per_page: 100,
+            });
+            for (const a of artifacts) {
+              if (a.expired) continue;
+              await github.rest.actions.deleteArtifact({ owner: context.repo.owner, repo: context.repo.repo, artifact_id: a.id });
+              apagados += 1; bytes += a.size_in_bytes;
+            }
+            core.notice(`Apagados ${apagados} artifacts (${(bytes / 1048576).toFixed(0)} MB). A cota é recalculada pelo GitHub em 6-12 h.`);

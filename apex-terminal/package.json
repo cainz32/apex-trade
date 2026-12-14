@@ -1,0 +1,139 @@
+{
+  "name": "apex-terminal",
+  "version": "2.2.3",
+  "private": true,
+  "description": "Apex Terminal - Graphite Glass charts, drawing tools and MT5 execution through the BoletaRisco EA",
+  "homepage": "https://github.com/cainz32/apex-trade",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev:web": "vite --host 127.0.0.1",
+    "dev:desktop": "concurrently -k \"npm:dev:web\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "build:web": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "dist:win": "npm run build:web && electron-builder --win nsis --x64 --publish never",
+    "dist:linux": "npm run build:web && electron-builder --linux AppImage deb --x64 --publish never"
+  },
+  "dependencies": {
+    "lightweight-charts": "^5.2.0",
+    "lucide-react": "^0.468.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "^35.0.0",
+    "electron-builder": "26.18.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "wait-on": "^8.0.1"
+  },
+  "overrides": {
+    "yauzl": "3.4.0"
+  },
+  "author": "Apex Terminal",
+  "build": {
+    "appId": "com.apexterminal.desktop",
+    "productName": "Apex Terminal",
+    "copyright": "Apex Terminal",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist",
+        "to": "web"
+      },
+      {
+        "from": "../trade-journal/dist",
+        "to": "journal"
+      },
+      {
+        "from": "backend/app",
+        "to": "backend/app",
+        "filter": [
+          "**/*.py"
+        ]
+      },
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          ".env.example"
+        ]
+      },
+      {
+        "from": "build/python",
+        "to": "backend/python"
+      },
+      {
+        "from": "../mt5/BoletaRisco",
+        "to": "mt5/BoletaRisco",
+        "filter": [
+          "BoletaRisco.mq5",
+          "CopyLocal.mqh",
+          "ApexBridge.mqh",
+          "LEIA-ME.md",
+          "ALTERACOES-2.06.md"
+        ]
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": true,
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Apex Terminal",
+      "artifactName": "Apex-Terminal-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "publish": [],
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Finance",
+      "icon": "build/icon.png",
+      "artifactName": "Apex-Terminal-${version}.${ext}",
+      "executableName": "apex-terminal",
+      "synopsis": "Graficos e execucao no MT5",
+      "maintainer": "Apex Terminal <apex@localhost>"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+APEX TERMINAL v0.1.4 — TOOLBAR LAYERING HOTFIX
+
+1. Close Apex Terminal. In the PowerShell window running `npm.cmd run dev:desktop`, press Ctrl+C.
+2. Extract this ZIP. Copy the folder `apex-terminal` over your existing project folder and choose Replace files.
+3. This patch updates only:
+   - frontend/src/styles.css
+   - frontend/src/App.tsx
+   - package.json
+   - docs/CHANGELOG_v0.1.4.md
+   - PATCH_v0.1.4_INSTRUCTIONS.txt
+4. Do not delete or replace `node_modules`, `.venv`, `backend`, `electron`, or `scripts`.
+5. In PowerShell, from the `apex-terminal` project folder, run:
+
+   npm.cmd run build:web
+
+6. If the build succeeds, run:
+
+   npm.cmd run dev:desktop
+
+Expected result: top navigation, drawing controls, layout selector, and their popover menus stay visually above the chart panels. This patch is a layering fix only; it does not add live order submission.

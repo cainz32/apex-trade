@@ -1,0 +1,67 @@
+/* Apex 2.0 — Grafite: superfícies sólidas, contraste limpo, gráfico em primeiro plano. */
+html[data-v2="on"]:not([data-theme="light"]) { --b-ink: #e7ebf3; --b-muted: #9aa3b5; --b-dim: #7d879b; --b-accent: #8ab8ff; --b-glass: rgba(12, 16, 24, .97); --b-line: #1a2130; --b-up: #2ebd85; --b-down: #f0616d; }
+html[data-v2="on"]:not([data-theme="light"]) body { background: #090c12; }
+html[data-v2="on"] .b-glass { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 1px 0 rgba(0, 0, 0, .35); }
+html[data-v2="on"]:not([data-theme="light"]) .apex-b .chart-card { background: #0a0e15; border-color: #161d2a; border-radius: 12px; }
+html[data-v2="on"]:not([data-theme="light"]) .apex-b .chart-canvas-wrap { background: #0a0e15; }
+html[data-v2="on"]:not([data-theme="light"]) .apex-b .chart-card-header { border-bottom-color: #141a25; }
+html[data-v2="on"]:not([data-theme="light"]) .b-menu { background: #0f141d; border-color: #1f2838; }
+html[data-v2="on"]:not([data-theme="light"]) .apex-b .boleta-card.boleta-mini { background: #0d1118; }
+html[data-v2="on"][data-theme="light"] body { background: #f3f5f8; }
+html[data-v2="on"][data-theme="light"] .b-glass { background: #ffffff; border-color: #e3e8f0; }
+html[data-v2="on"][data-theme="light"] .apex-b .chart-card { background: #ffffff; border-color: #e3e8f0; border-radius: 12px; }
+
+/* De onde vem o preço → para onde vão as ordens */
+.v2-route { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--b-line); background: transparent; color: var(--b-muted); font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; max-width: 420px; overflow: hidden; }
+.v2-route:hover { color: var(--b-ink); border-color: color-mix(in srgb, var(--b-accent) 45%, transparent); }
+.v2-route i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.v2-reconnect { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 9px; background: color-mix(in srgb, #e0a23a 14%, transparent); color: color-mix(in srgb, #e0a23a 75%, var(--b-ink)); font: 600 12px Inter, system-ui, sans-serif; white-space: nowrap; }
+.v2-reconnect i { width: 7px; height: 7px; border-radius: 50%; background: #e0a23a; animation: v2-pulse 1s ease-in-out infinite alternate; }
+@keyframes v2-pulse { from { opacity: 0.35; } to { opacity: 1; } }
+.v2-route b { color: var(--b-ink); font-weight: 700; }
+.v2-route svg { flex: none; color: var(--b-dim); }
+.v2-route-acc { display: inline-flex; align-items: center; gap: 6px; }
+.v2-route-acc + .v2-route-acc::before { content: '+'; color: var(--b-dim); margin-right: 2px; }
+@media (max-width: 1500px) { .v2-route > span:first-of-type { display: none; } }
+
+/* ===== Apex 2.0: estrutura encaixada (topo, ferramentas à esquerda, boleta à direita, posições e status embaixo)
+   com as cores Grafite. Usa a estrutura do visual Limpo e troca a paleta. ===== */
+html[data-v2="on"][data-look="limpo"] { --l-bg: #0a0e15; --l-line: #1a2130; --l-soft: #121823; --l-soft2: #18233a; --l-ink: #e7ebf3; --l-mute: #9aa3b5; --l-up: #2ebd85; --l-down: #f0616d; }
+html[data-v2="on"][data-look="limpo"][data-theme="light"] { --l-bg: #ffffff; --l-line: #e3e8f0; --l-soft: #f4f6fa; --l-soft2: #e6efff; --l-ink: #172033; --l-mute: #556074; --l-up: #0f9f74; --l-down: #e0384f; }
+html[data-v2="on"][data-look="limpo"] .apex-b { --lt: 48px; --lr: 48px; --ls: 28px; --lp: 36px; --b-accent: #8ab8ff; }
+html[data-v2="on"][data-look="limpo"][data-theme="light"] .apex-b { --b-accent: #2f6fd6; }
+/* topo um pouco mais alto e com fundo levemente destacado do gráfico */
+html[data-v2="on"][data-look="limpo"]:not([data-theme="light"]) .apex-b::before { background: #0c1018; }
+html[data-v2="on"][data-look="limpo"]:not([data-theme="light"]) .apex-b .b-tools,
+html[data-v2="on"][data-look="limpo"]:not([data-theme="light"]) .apex-b .b-status,
+html[data-v2="on"][data-look="limpo"]:not([data-theme="light"]) .apex-b .b-dock,
+html[data-v2="on"][data-look="limpo"]:not([data-theme="light"]) .apex-b .b-panel { background: #0c1018 !important; }
+html[data-v2="on"][data-look="limpo"] .apex-b .b-tools .dt-main { width: 38px; height: 36px; border-radius: 9px; }
+html[data-v2="on"][data-look="limpo"] .apex-b .b-topbar .b-views button,
+html[data-v2="on"][data-look="limpo"] .apex-b .b-topbar > .b-btn,
+html[data-v2="on"][data-look="limpo"] .apex-b .b-topbar .b-menu-wrap > .b-btn { height: 34px; border-radius: 9px; }
+html[data-v2="on"][data-look="limpo"] .apex-b .b-topright .b-icon { width: 34px; height: 34px; border-radius: 9px; }
+html[data-v2="on"][data-look="limpo"] .apex-b .b-topright .b-boleta { height: 34px; border-radius: 9px; padding: 0 14px; font-weight: 700; }
+/* boleta 2.0 encaixada do topo até a barra de status */
+html[data-look="limpo"] .apex-b .boleta-card.bx { top: var(--lt); right: 0; bottom: var(--ls); width: var(--boleta-w, 340px); max-height: none; box-sizing: border-box; border-radius: 0 !important; border-width: 0 0 0 1px !important; border-top: 0 !important; border-color: var(--l-line) !important; box-shadow: none !important; animation: none; }
+html[data-v2="on"][data-look="limpo"]:not([data-theme="light"]) .apex-b .boleta-card.bx { background: #0c1018 !important; }
+/* faixa de posições: plana, com o total em destaque */
+html[data-v2="on"][data-look="limpo"] .apex-b .b-dock { gap: 22px; font-size: 12px; }
+html[data-v2="on"][data-look="limpo"] .apex-b .b-dock-open { height: 26px; border-radius: 7px; }
+/* gráfico ativo com uma linha fina da cor da conta */
+html[data-v2="on"][data-look="limpo"] .apex-b .chart-slot .chart-card.active { box-shadow: inset 0 2px 0 var(--acct, var(--b-accent)) !important; }
+
+/* ---------- Topo limpo (Apex 2.0): menos texto e menos números no topo ---------- */
+:root[data-top="clean"] .b-topbar .b-lbl { display: none; }
+:root[data-top="clean"] .b-topbar .b-btn { gap: 5px; padding: 0 9px; }
+:root[data-top="clean"] .b-topright { gap: 6px; }
+/* conta: só patrimônio e resultado aberto (o resto no clique) */
+:root[data-top="clean"] .acc-bar .acc-item:not(.acc-equity):not(.acc-profit) { display: none; }
+/* botões viram ícones (o nome aparece ao passar o mouse) */
+:root[data-top="clean"] .gc-text, :root[data-top="clean"] .brain-lbl, :root[data-top="clean"] .tm-name, :root[data-top="clean"] .dp-lbl { display: none; }
+:root[data-top="clean"] .guard-chip, :root[data-top="clean"] .brain-chip, :root[data-top="clean"] .dp-chip.opt { padding: 0 8px; gap: 4px; }
+:root[data-top="clean"] .tm-btn { padding: 0 8px; gap: 5px; }
+:root[data-top="clean"] .tm-btn > span[aria-hidden="true"] { display: none; }
+/* guarda-costas bloqueando: o motivo continua escrito */
+:root[data-top="clean"] .guard-chip.stop .gc-text { display: inline; }
+:root[data-top="clean"] .acc-button.compact { padding: 0 7px; gap: 3px; }

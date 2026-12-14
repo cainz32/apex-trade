@@ -1,0 +1,29 @@
+APEX TERMINAL v0.1.5 — PATCH DE FERRAMENTAS E BOLETA DEMO
+
+1. Feche o Apex Terminal.
+2. No PowerShell que está executando o app, pressione Ctrl+C.
+3. Extraia este ZIP.
+4. Copie a pasta `apex-terminal` do ZIP para a pasta que contém seu projeto atual, substituindo os arquivos correspondentes.
+5. Preserve `node_modules`, `.venv` e seus arquivos locais. Não apague essas pastas.
+6. No PowerShell, dentro da pasta `apex-terminal`, execute:
+
+   npm.cmd run build:web
+
+7. Se terminar com `built successfully`, abra com:
+
+   npm.cmd run dev:desktop
+
+FERRAMENTAS:
+- Horizontal/vertical: um clique dentro da área de candles.
+- Trendline/ray/rectangle/Fibonacci: dois cliques em pontos diferentes.
+- Brush: clique e arraste.
+- Long/Short position: três cliques — entrada, stop e alvo.
+- Menu do gráfico: desfazer último ou limpar todos os desenhos daquele gráfico/ativo.
+
+BOLETA:
+- A aba Boleta usa a conta atualmente aberta no terminal MT5.
+- Por padrão, envio de ordens fica DESABILITADO.
+- Só depois de abrir o MT5 em conta DEMO e confirmar servidor/conta, copie `backend/.env.example` para `backend/.env` e altere `APEX_ENABLE_DEMO_TRADING=true`.
+- Reinicie `scripts/start-connector.bat`.
+- O backend rejeita qualquer conta que não esteja em modo DEMO, mesmo se a variável estiver ativada.
+- Não use credenciais de conta real. Esta versão não envia ordens para contas reais.

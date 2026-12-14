@@ -1,0 +1,30 @@
+APEX TERMINAL v0.1.3 PATCH
+
+1. Close Apex Terminal.
+2. In the PowerShell window running `npm.cmd run dev:desktop`, press Ctrl+C and wait for the prompt to return.
+3. Open this ZIP and copy the folder `apex-terminal` over your existing project folder, preserving the directory structure. When asked, choose Replace files.
+4. The patch updates only these project files:
+   - frontend/src/App.tsx
+   - frontend/src/components/MarketChart.tsx
+   - frontend/src/styles.css
+   - package.json
+   - electron/main.cjs
+   - docs/CHANGELOG_v0.1.3.md
+   - PATCH_v0.1.3_INSTRUCTIONS.txt
+5. Do not delete or replace `node_modules`, `.venv`, `backend`, `scripts`, or your Python environment.
+6. Open PowerShell in the `apex-terminal` project folder and run:
+
+   npm.cmd run build:web
+
+7. If the build succeeds, run:
+
+   npm.cmd run dev:desktop
+
+Expected behavior:
+- Apex starts with one chart.
+- The Layout button offers 1, 2, 4, and 6 charts.
+- Hiding the watchlist leaves the chart workspace visible.
+- The permanent MT5 prompt and manual refresh button are removed from the main workspace; the status is checked automatically and displayed passively.
+- The visual theme is Graphite Glass (translucent slate surfaces with blur), not pure-black AMOLED.
+
+The chart data is still demo data unless the MT5 connector is running and a compatible MT5 terminal is detected. The patch does not enable real order execution.

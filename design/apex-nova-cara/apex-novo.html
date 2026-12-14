@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Apex — nova cara</title>
+<style>
+:root {
+  --bg: #eef0f3; --surface: #ffffff; --surface2: #f6f7f9; --line: #e4e7ec; --line2: #eef0f3;
+  --ink: #11141a; --muted: #687080; --dim: #9ba2ae; --accent: #2563eb; --accent-soft: #e8efff;
+  --buy: #2563eb; --sell: #e5484d; --pos: #0f9f6e; --neg: #e5484d; --warn: #d98a1c;
+  --up: #12a37c; --down: #e5484d; --grid: #f0f2f5; --axis: #7b8391;
+  --zone-sell: rgba(229, 72, 77, .08); --zone-buy: rgba(37, 99, 235, .07); --tp: #0f9f6e; --sl: #e5484d;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+  --chart-bg: #ffffff;
+}
+:root[data-theme="dark"] {
+  --bg: #090b0f; --surface: #12151b; --surface2: #181c23; --line: #232933; --line2: #1b2028;
+  --ink: #e8ecf2; --muted: #8b94a4; --dim: #5d6574; --accent: #4f8cff; --accent-soft: rgba(79, 140, 255, .14);
+  --buy: #3b82f6; --sell: #f0545a; --pos: #2bc48a; --neg: #f0545a; --warn: #f0a63a;
+  --up: #22c193; --down: #f0545a; --grid: #161a21; --axis: #6f7888;
+  --zone-sell: rgba(240, 84, 90, .10); --zone-buy: rgba(79, 140, 255, .10);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --chart-bg: #0e1116;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink);
+  font: 500 13px Inter, system-ui, sans-serif; font-feature-settings: "tnum" 1, "cv11" 1; -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.app { display: grid; grid-template-rows: 56px 1fr 128px 30px; grid-template-columns: 56px 256px 1fr 352px; height: 1080px; gap: 0; }
+
+/* ---------- topo ---------- */
+.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 9px; width: 238px; }
+.logo { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(140deg, #3b82f6, #12a37c); display: grid; place-items: center; color: #fff; font: 800 16px Inter; }
+.brand b { font: 700 18px Inter; letter-spacing: -.02em; }
+.sym { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px 0 8px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--line); }
+.coin { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 10.5px Inter; color: #6b4a00; background: linear-gradient(140deg, #ffd66b, #e2a72e); }
+.sym .n { font: 700 15px Inter; }
+.sym .p { font: 600 15px Inter; }
+.chg { font: 600 12px Inter; padding: 2px 7px; border-radius: 6px; }
+.chg.up { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, transparent); }
+.chg.dn { color: var(--neg); background: color-mix(in srgb, var(--neg) 12%, transparent); }
+.seg { display: flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--line); }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 600 12.5px Inter; height: 30px; padding: 0 11px; border-radius: 7px; }
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.ib { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); position: relative; }
+.ib.soft { background: var(--surface2); border: 1px solid var(--line); }
+.ib em { position: absolute; top: 3px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #7c6cf2; color: #fff; font: 700 10px/16px Inter; font-style: normal; text-align: center; }
+.ib .dot { position: absolute; bottom: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--pos); border: 2px solid var(--surface); }
+.sp { flex: 1; }
+.acct { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 14px 0 10px; border-radius: 11px; background: var(--surface2); border: 1px solid var(--line); }
+.acct .who { display: flex; flex-direction: column; line-height: 1.15; }
+.acct .who small { color: var(--dim); font: 600 10.5px Inter; letter-spacing: .04em; text-transform: uppercase; }
+.acct .who b { font: 700 13px Inter; display: flex; align-items: center; gap: 6px; }
+.acct .who b i { width: 8px; height: 8px; border-radius: 50%; background: #6eaaff; }
+.acct .v { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+.acct .v small { color: var(--dim); font: 600 10.5px Inter; }
+.acct .v b { font: 700 14px Inter; }
+.acct .sep { width: 1px; height: 24px; background: var(--line); }
+.zero { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--neg) 40%, transparent); color: var(--neg); font: 700 12.5px Inter; }
+.primary { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 11px; background: var(--ink); color: var(--surface); font: 700 13.5px Inter; }
+:root[data-theme="dark"] .primary { background: #e8ecf2; color: #0d0f13; }
+
+/* ---------- ferramentas ---------- */
+.rail { grid-column: 1; grid-row: 2 / 4; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; background: var(--surface); border-right: 1px solid var(--line); }
+.rail .t { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
+.rail .t.on { background: var(--accent-soft); color: var(--accent); }
+.rail hr { width: 24px; border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+
+/* ---------- lista ---------- */
+.list { grid-column: 2; grid-row: 2 / 4; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.list .head { display: flex; align-items: center; gap: 8px; padding: 14px 14px 10px; }
+.list .head b { font: 700 14px Inter; flex: 1; }
+.search { margin: 0 12px 8px; height: 36px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--dim); font: 500 12.5px Inter; }
+.search kbd { margin-left: auto; font: 600 10.5px Inter; color: var(--dim); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+.grp { padding: 12px 16px 6px; color: var(--dim); font: 700 10.5px Inter; letter-spacing: .08em; }
+.row { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; padding: 8px 12px 8px 14px; margin: 0 6px; border-radius: 10px; }
+.row.on { background: var(--accent-soft); }
+.row .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 10.5px Inter; color: #fff; }
+.row .nm b { display: block; font: 700 13px Inter; }
+.row .nm small { color: var(--dim); font: 500 11px Inter; }
+.row .px { text-align: right; }
+.row .px b { display: block; font: 600 13px Inter; }
+.row .px small { font: 600 11px Inter; }
+.row .px small.up { color: var(--pos); } .row .px small.dn { color: var(--neg); }
+.row svg.spark { width: 54px; height: 20px; display: block; margin-left: auto; }
+
+/* ---------- gráfico ---------- */
+.chart { grid-column: 3; grid-row: 2; position: relative; background: var(--chart-bg); overflow: hidden; }
+.chart svg.c { position: absolute; inset: 0; }
+.legend { position: absolute; left: 16px; top: 12px; display: flex; align-items: center; gap: 12px; z-index: 2; }
+.legend .t1 { font: 700 13px Inter; }
+.legend .t2 { color: var(--muted); font: 500 12px Inter; }
+.legend .ohlc { color: var(--muted); font: 500 12px Inter; }
+.legend .ohlc b { color: var(--ink); font-weight: 600; margin-right: 8px; }
+.studies { position: absolute; left: 16px; top: 38px; display: flex; gap: 6px; z-index: 2; }
+.studies span { font: 600 11px Inter; color: var(--muted); background: var(--surface2); border: 1px solid var(--line); padding: 3px 8px; border-radius: 6px; }
+.tag { position: absolute; display: flex; align-items: center; gap: 0; height: 26px; border-radius: 7px; overflow: hidden; font: 700 11.5px Inter; box-shadow: var(--shadow); z-index: 3; white-space: nowrap; }
+.tag > span { padding: 0 9px; height: 100%; display: flex; align-items: center; gap: 6px; }
+.tag .k { color: #fff; }
+.tag .v { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-left: 0; border-radius: 0 7px 7px 0; }
+.tag .x { color: var(--dim); font-weight: 600; margin-left: 2px; }
+.tag i.d { width: 7px; height: 7px; border-radius: 50%; background: #9cc4ff; display: inline-block; }
+.axis-tag { position: absolute; right: 0; width: 72px; height: 22px; display: grid; place-items: center; font: 700 11.5px Inter; color: #fff; border-radius: 5px 0 0 5px; z-index: 3; }
+.zone-label { position: absolute; font: 700 10.5px Inter; letter-spacing: .04em; z-index: 2; padding: 2px 6px; border-radius: 5px; box-shadow: 0 0 0 1px var(--chart-bg); background-color: var(--chart-bg) !important; }
+.kz { position: absolute; bottom: 26px; height: 18px; display: flex; align-items: center; padding: 0 8px; font: 700 10px Inter; letter-spacing: .05em; border-radius: 5px 5px 0 0; z-index: 2; }
+.tools-float { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(16,24,40,.08); z-index: 3; }
+.tools-float span { width: 32px; height: 30px; display: grid; place-items: center; color: var(--muted); border-radius: 8px; }
+
+/* ---------- boleta ---------- */
+.bol { grid-column: 4; grid-row: 2 / 4; background: var(--surface); border-left: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.bh { display: flex; align-items: center; gap: 10px; }
+.bh b { font: 700 16px Inter; }
+.bh small { color: var(--muted); font: 500 12px Inter; display: block; }
+.bh .sp2 { flex: 1; }
+.lbl { color: var(--dim); font: 700 10.5px Inter; letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; justify-content: space-between; }
+.lbl em { font-style: normal; color: var(--muted); letter-spacing: 0; text-transform: none; font-weight: 600; }
+.accs { display: flex; gap: 6px; }
+.ac { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); font: 600 12.5px Inter; color: var(--muted); }
+.ac.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); color: var(--ink); }
+.ac i { width: 8px; height: 8px; border-radius: 50%; }
+.ac small { font: 700 11px Inter; color: var(--accent); }
+.sides { display: grid; grid-template-columns: 1fr 64px 1fr; gap: 6px; }
+.side { height: 66px; border-radius: 12px; padding: 10px 12px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+.side small { font: 700 11px Inter; letter-spacing: .06em; opacity: .9; }
+.side b { font: 700 21px Inter; letter-spacing: -.02em; }
+.side.sell { background: var(--sell); }
+.side.buy { background: var(--buy); text-align: right; }
+.mid { border-radius: 12px; border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.mid b { font: 700 15px Inter; }
+.mid small { color: var(--dim); font: 600 10.5px Inter; }
+.seg.full { width: 100%; } .seg.full button { flex: 1; }
+.risk { display: flex; align-items: center; gap: 10px; height: 50px; border-radius: 12px; border: 1px solid var(--line); padding: 0 12px; background: var(--surface2); }
+.risk span { color: var(--muted); font: 600 15px Inter; }
+.risk b { font: 700 24px Inter; flex: 1; letter-spacing: -.02em; }
+.chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.chips.c4 { grid-template-columns: repeat(4, 1fr); }
+.chips span { height: 32px; border-radius: 9px; border: 1px solid var(--line); display: grid; place-items: center; font: 600 12.5px Inter; color: var(--muted); }
+.chips span.on { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: var(--accent-soft); color: var(--accent); }
+.note { color: var(--dim); font: 500 11.5px Inter; }
+.sum { border-radius: 12px; border: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.rr { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; }
+.rr i { display: block; height: 100%; }
+.sum .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.sum .cols div { display: flex; flex-direction: column; gap: 2px; }
+.sum .cols small { color: var(--dim); font: 600 11px Inter; }
+.sum .cols b { font: 700 15px Inter; }
+.pos { color: var(--pos); } .neg { color: var(--neg); }
+.rowb { display: flex; align-items: center; justify-content: space-between; }
+.toggle { display: flex; align-items: center; gap: 8px; font: 600 12.5px Inter; color: var(--ink); }
+.sw { width: 34px; height: 20px; border-radius: 10px; background: var(--accent); position: relative; }
+.sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.keys { color: var(--dim); font: 600 11px Inter; }
+.last { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--pos) 8%, transparent); border: 1px solid color-mix(in srgb, var(--pos) 25%, transparent); font: 500 12.5px Inter; }
+.last b { font-weight: 700; } .last small { display: block; color: var(--muted); font: 500 11.5px Inter; margin-top: 2px; }
+.mgmt { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; margin-top: auto; }
+.mgmt span { height: 36px; border-radius: 10px; border: 1px solid var(--line); display: grid; place-items: center; font: 600 12.5px Inter; color: var(--ink); }
+.mgmt span.d { color: var(--neg); border-color: color-mix(in srgb, var(--neg) 35%, transparent); }
+
+/* ---------- posições ---------- */
+.dock { grid-column: 3; grid-row: 3; background: var(--surface); border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+.tabs { display: flex; align-items: center; gap: 4px; padding: 8px 12px 6px; }
+.tabs span { height: 28px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center; gap: 6px; color: var(--muted); font: 600 12.5px Inter; }
+.tabs span.on { background: var(--surface2); color: var(--ink); }
+.tabs span em { font-style: normal; font: 700 10.5px Inter; padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+.tabs .tot { margin-left: auto; color: var(--muted); font: 600 12.5px Inter; }
+.tabs .tot b { color: var(--pos); font: 700 14px Inter; margin-left: 6px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--dim); font: 700 10.5px Inter; letter-spacing: .06em; text-transform: uppercase; padding: 4px 12px; }
+td { padding: 9px 12px; border-top: 1px solid var(--line2); font: 600 12.5px Inter; }
+td .acc { display: inline-flex; align-items: center; gap: 6px; }
+td .acc i { width: 8px; height: 8px; border-radius: 50%; background: #6eaaff; }
+.badge { font: 700 11px Inter; padding: 2px 7px; border-radius: 6px; color: var(--buy); background: var(--accent-soft); }
+.acts { display: flex; gap: 6px; justify-content: flex-end; }
+.acts span { height: 26px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--line); display: grid; place-items: center; font: 600 11.5px Inter; color: var(--muted); }
+.dock-r { grid-column: 4; background: var(--surface); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+
+/* ---------- status ---------- */
+.status { grid-column: 1 / -1; grid-row: 4; display: flex; align-items: center; gap: 18px; padding: 0 14px; background: var(--surface); border-top: 1px solid var(--line); color: var(--muted); font: 600 11.5px Inter; }
+.status .c { display: flex; align-items: center; gap: 6px; }
+.status .c i { width: 7px; height: 7px; border-radius: 50%; background: var(--pos); }
+.status .news { color: var(--warn); }
+.status .r { margin-left: auto; display: flex; gap: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">A</div><b>apex</b></div>
+    <div class="sym"><span class="coin">Au</span><span class="n">XAUUSD</span><span class="p num" id="hdrPrice">3.656,97</span><span class="chg up num">+0,42%</span>
+      <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px;color:var(--dim)"><path d="M6 9l6 6 6-6"/></svg></div>
+    <div class="seg"><button>1m</button><button class="on">5m</button><button>15m</button><button>1H</button><button>4H</button><button>D</button></div>
+    <div class="ib soft" title="Tipo de gráfico"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg></div>
+    <div class="ib soft" title="Estudos"><svg class="i" viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><circle cx="9" cy="12" r="1.2"/><circle cx="13" cy="15" r="1.2"/></svg></div>
+    <div class="ib soft" title="Layout"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></div>
+    <div class="ib soft" title="Replay"><svg class="i" viewBox="0 0 24 24"><path d="M11 7l-6 5 6 5zM19 7l-6 5 6 5z"/></svg></div>
+    <div class="sp"></div>
+    <div class="acct">
+      <div class="who"><small>Executando em</small><b><i></i>Pepperstone</b></div>
+      <span class="sep"></span>
+      <div class="v"><small>Patrimônio</small><b class="num">US$ 49.961,94</b></div>
+      <div class="v"><small>Hoje</small><b class="num pos">+US$ 128,40</b></div>
+    </div>
+    <div class="ib soft" title="Trade Brain"><svg class="i" viewBox="0 0 24 24"><path d="M9 4a3 3 0 00-3 3v.5A3 3 0 004 10.5 3 3 0 005 13a3 3 0 001 5 3 3 0 003 2V4zM15 4a3 3 0 013 3v.5a3 3 0 012 3 3 3 0 01-1 2.5 3 3 0 01-1 5 3 3 0 01-3 2V4z"/></svg><em>3</em></div>
+    <div class="ib soft" title="Guarda-costas: 2/4 trades · 0 loss"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span class="dot"></span></div>
+    <div class="zero"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6L6 18"/></svg>Zerar</div>
+    <div class="primary"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Boleta</div>
+    <div class="ib" title="Configurações"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></div>
+  </header>
+
+  <nav class="rail">
+    <div class="t on"><svg class="i" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></div>
+    <hr>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M4 19L20 5"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h18"/><circle cx="7" cy="12" r="1.6"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16" stroke-dasharray="2 2"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M4 16l5-5 4 4 7-8"/><path d="M4 20h16"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M6 5h12M12 5v14"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l4-4 3 3 5-6"/><path d="M14 6l6 0 0 6"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M4 18L18 4l2 2L6 20H4z"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M3 17h18M5 17v-3M9 17v-5M13 17v-3M17 17v-5"/></svg></div>
+    <div style="flex:1"></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0012 0V4M6 8h4M14 8h4"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+    <div class="t"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>
+  </nav>
+
+  <aside class="list">
+    <div class="head"><b>Ativos</b><svg class="i" viewBox="0 0 24 24" style="color:var(--muted)"><path d="M12 5v14M5 12h14"/></svg></div>
+    <div class="search"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>Buscar ativo<kbd>Ctrl K</kbd></div>
+    <div id="rows"></div>
+  </aside>
+
+  <main class="chart" id="chart">
+    <svg class="c" id="csvg"></svg>
+    <div class="legend"><span class="t1">XAUUSD · 5m</span><span class="t2">gráfico OANDA</span><span class="ohlc num" id="ohlc"></span></div>
+    <div class="studies"><span>KZ Londres/NY</span><span>PDH · PDL</span><span>FVG</span></div>
+    <div class="tools-float"><span><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M5 12h14"/></svg></span><span><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg></span><span><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 6l-6 6 6 6"/></svg></span><span><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M9 6l6 6-6 6"/></svg></span><span><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 12a8 8 0 108-8"/><path d="M4 5v4h4"/></svg></span></div>
+  </main>
+
+  <aside class="bol">
+    <div class="bh"><span class="coin">Au</span><div><b>XAUUSD</b><small>spread 0,30 · gráfico OANDA</small></div><div class="sp2"></div>
+      <div class="ib" style="width:30px;height:30px"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <div class="ib" style="width:30px;height:30px"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
+    <div class="lbl">Executar em <em>2 contas</em></div>
+    <div class="accs"><span class="ac on"><i style="background:#6eaaff"></i>Pepperstone <small class="num">0,60</small></span><span class="ac"><i style="background:#e8b65d"></i>Goat 100K</span><span class="ac" style="width:34px;justify-content:center;padding:0">+</span></div>
+    <div class="sides"><div class="side sell"><small>VENDER</small><b class="num">3.656,67</b></div><div class="mid"><b class="num">0,60</b><small>lote</small></div><div class="side buy"><small>COMPRAR</small><b class="num">3.656,97</b></div></div>
+    <div class="seg full"><button class="on">Mercado</button><button>Limite</button><button>Stop</button></div>
+    <div class="lbl">Risco <em>US$ · % · lote</em></div>
+    <div class="risk"><span>US$</span><b class="num">100</b><span style="font-size:12px">= 0,20% da conta</span></div>
+    <div class="chips"><span>50</span><span class="on">100</span><span>150</span><span>200</span><span>300</span></div>
+    <div class="lbl">Stop <em>Automático pelo ATR</em></div>
+    <div class="chips c4"><span>1×</span><span class="on">1,5× ATR</span><span>2×</span><span>3×</span></div>
+    <div class="note">1,5 × ATR M15 = 1,65 do preço · arraste a linha no gráfico</div>
+    <div class="lbl">Alvo</div>
+    <div class="chips"><span>1:1</span><span>1:1,5</span><span class="on">1:2</span><span>1:3</span><span>1:5</span></div>
+    <div class="sum">
+      <div class="rr"><i style="flex:1;background:var(--neg)"></i><i style="flex:2;background:var(--pos)"></i></div>
+      <div class="cols"><div><small>Perde no stop</small><b class="num neg">−US$ 99,00</b></div><div><small>Ganha no alvo</small><b class="num pos">+US$ 198,00</b></div><div style="text-align:right"><small>R:R</small><b class="num">1 : 2</b></div></div>
+    </div>
+    <div class="rowb"><span class="toggle"><span class="sw"></span>1 clique</span><span class="keys">Shift+B compra · Shift+S vende</span></div>
+    <div class="last"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--pos)"><path d="M5 12l5 5 9-10"/></svg><div><b>Pepperstone</b> · compra enviada · lote 0,60<small>risco US$ 99,00 · alvo +US$ 198,00 · 163 ms</small></div></div>
+    <div class="mgmt"><span>0 a 0</span><span>Parcial 50%</span><span class="d">Fechar XAUUSD</span></div>
+  </aside>
+
+  <section class="dock">
+    <div class="tabs"><span class="on">Posições <em>1</em></span><span>Ordens</span><span>Histórico</span><span>Diário</span><span class="tot">Resultado aberto<b class="num">+US$ 42,10</b></span></div>
+    <table>
+      <tr><th>Conta</th><th>Ativo</th><th>Lado</th><th>Lote</th><th>Entrada</th><th>Stop</th><th>Alvo</th><th>Resultado</th><th></th></tr>
+      <tr><td><span class="acc"><i></i>Pepperstone</span></td><td>XAUUSD</td><td><span class="badge">Compra</span></td><td class="num">0,60</td><td class="num">3.656,97</td><td class="num neg">3.655,32</td><td class="num pos">3.660,27</td><td class="num pos">+US$ 42,10 · +0,4R</td>
+        <td><div class="acts"><span>0 a 0</span><span>Parcial</span><span>×</span></div></td></tr>
+    </table>
+  </section>
+
+  <footer class="status">
+    <span class="c"><i style="background:var(--dim)"></i>OANDA · gráfico</span>
+    <span class="c"><i></i>Pepperstone · 38 ms</span>
+    <span class="c"><i></i>Goat 100K · 41 ms</span>
+    <span>Londres aberta · NY abre em 1h12</span>
+    <span class="news">▲ CPI (EUA) em 2h05</span>
+    <span class="r"><span>Plano do dia: −US$ 0 de −US$ 300</span><span class="num">UTC−3 · 18:42:10</span></span>
+  </footer>
+</div>
+
+<script>
+const theme = new URLSearchParams(location.search).get('theme') || 'light';
+document.documentElement.dataset.theme = theme;
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const br = (v, d = 2) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ---------- lista ----------
+const rows = [
+  ['FOREX'],
+  ['EURUSD', 'Euro / Dólar', '1,09337', '-0,32%', '#2563eb', '€'], ['GBPUSD', 'Libra / Dólar', '1,30942', '-0,09%', '#7c3aed', '£'],
+  ['GBPJPY', 'Libra / Iene', '201,385', '+0,18%', '#7c3aed', '£'], ['USDJPY', 'Dólar / Iene', '153,812', '+0,26%', '#16a37a', '$'],
+  ['METAIS'],
+  ['XAUUSD', 'Ouro', '3.656,97', '+0,42%', '#e2a72e', 'Au', true], ['XAGUSD', 'Prata', '42,118', '+0,87%', '#94a3b8', 'Ag'],
+  ['ÍNDICES'],
+  ['US100', 'Nasdaq 100', '26.720,4', '+1,07%', '#0ea5e9', 'N'], ['US500', 'S&P 500', '7.302,0', '+1,08%', '#ef4444', 'S'], ['GER40', 'DAX 40', '24.118,2', '+0,31%', '#111827', 'D'],
+];
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const spark = (up) => { let p = 10, pts = []; for (let i = 0; i < 18; i++) { p += (rnd() - (up ? 0.42 : 0.58)) * 3; pts.push(`${i * 3},${Math.max(1, Math.min(19, p)).toFixed(1)}`); } return `<svg class="spark" viewBox="0 0 54 20"><polyline points="${pts.join(' ')}" fill="none" stroke="${up ? css('--pos') : css('--neg')}" stroke-width="1.5"/></svg>`; };
+document.getElementById('rows').innerHTML = rows.map((r) => r.length === 1 ? `<div class="grp">${r[0]}</div>` : `
+  <div class="row ${r[6] ? 'on' : ''}"><span class="ic" style="background:${r[4]}${r[5] === 'Au' ? ';color:#6b4a00;background:linear-gradient(140deg,#ffd66b,#e2a72e)' : ''}">${r[5]}</span>
+  <span class="nm"><b>${r[0]}</b><small>${r[1]}</small></span>
+  <span class="px"><b class="num">${r[2]}</b><small class="num ${r[3].startsWith('-') ? 'dn' : 'up'}">${r[3]}</small></span></div>`).join('');
+
+// ---------- gráfico ----------
+const el = document.getElementById('chart');
+const W = el.clientWidth, H = el.clientHeight;
+const AX = 76, TB = 28; // eixo de preço e de tempo
+const PW = W - AX, PH = H - TB;
+const N = 104, bw = PW / (N + 8);
+seed = 41;
+let p = 3651.2; const bars = [];
+for (let i = 0; i < N; i++) {
+  const drift = i < 30 ? 0.05 : i < 55 ? 0.16 : i < 72 ? -0.12 : 0.11;
+  const o = p; const c = o + (rnd() - 0.5 + drift) * 1.25;
+  const h = Math.max(o, c) + rnd() * 0.55, l = Math.min(o, c) - rnd() * 0.55;
+  bars.push({ o, h, l, c }); p = c;
+}
+const shift = 3656.82 - bars[N - 1].c; bars.forEach((b) => { b.o += shift; b.h += shift; b.l += shift; b.c += shift; });
+const E = 3656.97, SL = 3655.32, TP = 3660.27, start = 88;
+const lo = Math.min(...bars.map((b) => b.l)) - 0.9, hi = Math.max(TP + 2.6, Math.max(...bars.map((b) => b.h)) + 1.2);
+const lowIdx = (a, b) => { let k = a; for (let i = a; i <= b; i++) if (bars[i].l < bars[k].l) k = i; return k; };
+const t1 = lowIdx(14, 40), t2 = lowIdx(66, 90);
+const slope = (bars[t2].l - bars[t1].l) / (t2 - t1);
+const hiIdx = (a, b) => { let k = a; for (let i = a; i <= b; i++) if (bars[i].h > bars[k].h) k = i; return k; };
+const sh = hiIdx(40, 75);
+const y = (v) => 64 + (hi - v) / (hi - lo) * (PH - 110);
+const x = (i) => 18 + i * bw + bw / 2;
+let s = '';
+// grade
+for (let v = Math.ceil(lo); v <= hi; v += 1) s += `<line x1="0" x2="${PW}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--grid')}" />`;
+for (let i = 6; i < N; i += 12) s += `<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${PH}" stroke="${css('--grid')}" />`;
+// killzones (Londres, NY)
+const kz = (a, b, col) => `<rect x="${x(a)}" y="0" width="${x(b) - x(a)}" height="${PH}" fill="${col}" />`;
+s += kz(14, 38, 'rgba(37,99,235,.035)') + kz(62, 92, 'rgba(229,72,77,.03)');
+// zona de oferta (H1) e FVG
+const zone = (i1, i2, a, b, fill, stroke) => `<rect x="${x(i1)}" y="${y(a)}" width="${x(i2) - x(i1)}" height="${y(b) - y(a)}" fill="${fill}" stroke="${stroke}" stroke-width="1" rx="2"/>`;
+const OF1 = hi - 0.35, OF2 = hi - 1.45, PDH = hi - 1.9;
+const fvgMid = bars[lowIdx(60, 80)].l + 0.9;
+s += zone(sh, N + 6, OF1, OF2, css('--zone-sell'), 'rgba(229,72,77,.35)');
+s += zone(t2 - 10, N + 6, fvgMid + 0.5, fvgMid - 0.45, css('--zone-buy'), 'rgba(37,99,235,.35)');
+// PDH tracejado
+s += `<line x1="0" x2="${PW}" y1="${y(PDH)}" y2="${y(PDH)}" stroke="${css('--axis')}" stroke-dasharray="6 5" opacity=".7"/>`;
+// linha de tendencia pelos fundos
+const tl = (i) => bars[t1].l + slope * (i - t1) - 0.08;
+s += `<line x1="${x(t1)}" y1="${y(tl(t1))}" x2="${x(N + 6)}" y2="${y(tl(N + 6))}" stroke="${css('--accent')}" stroke-width="2"/>`;
+s += `<circle cx="${x(t1)}" cy="${y(tl(t1))}" r="4.5" fill="${css('--chart-bg')}" stroke="${css('--accent')}" stroke-width="2"/>`;
+s += `<circle cx="${x(t2)}" cy="${y(tl(t2))}" r="4.5" fill="${css('--chart-bg')}" stroke="${css('--accent')}" stroke-width="2"/>`;
+// velas
+bars.forEach((b, i) => {
+  const up = b.c >= b.o; const col = up ? css('--up') : css('--down');
+  s += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(b.h)}" y2="${y(b.l)}" stroke="${col}" stroke-width="1.3"/>`;
+  const top = y(Math.max(b.o, b.c)), hgt = Math.max(1.5, Math.abs(y(b.o) - y(b.c)));
+  s += `<rect x="${x(i) - bw * 0.36}" y="${top}" width="${bw * 0.72}" height="${hgt}" rx="1.2" fill="${col}"/>`;
+});
+// posicao: entrada, stop, alvo (Pepperstone) com zonas de risco/retorno
+s += `<rect x="${x(start)}" y="${y(TP)}" width="${PW - x(start)}" height="${y(E) - y(TP)}" fill="rgba(15,159,110,.07)"/>`;
+s += `<rect x="${x(start)}" y="${y(E)}" width="${PW - x(start)}" height="${y(SL) - y(E)}" fill="rgba(229,72,77,.07)"/>`;
+const hline = (v, col, dash, w = 1.5) => `<line x1="0" x2="${PW}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="7 5"' : ''}/>`;
+s += hline(TP, css('--tp'), true) + hline(SL, css('--sl'), true) + hline(E, css('--buy'), false, 1.6);
+// preco atual
+const last = bars[N - 1].c;
+s += `<line x1="0" x2="${PW}" y1="${y(last)}" y2="${y(last)}" stroke="${css('--axis')}" stroke-dasharray="2 3" opacity=".8"/>`;
+// eixo de preco
+s += `<rect x="${PW}" y="0" width="${AX}" height="${H}" fill="${css('--chart-bg')}"/><line x1="${PW}" x2="${PW}" y1="0" y2="${PH}" stroke="${css('--line')}"/>`;
+for (let v = Math.ceil(lo); v <= hi; v += 1) s += `<text x="${PW + 10}" y="${y(v) + 4}" fill="${css('--axis')}" font-size="11.5" font-family="Inter" font-weight="500">${br(v, 2)}</text>`;
+// eixo de tempo
+s += `<line x1="0" x2="${W}" y1="${PH}" y2="${PH}" stroke="${css('--line')}"/>`;
+const hours = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+for (let k = 0, i = 6; i < N; i += 12, k++) s += `<text x="${x(i)}" y="${PH + 18}" fill="${css('--axis')}" font-size="11.5" font-family="Inter" text-anchor="middle">${hours[k] ?? ''}</text>`;
+document.getElementById('csvg').innerHTML = s;
+document.getElementById('csvg').setAttribute('viewBox', `0 0 ${W} ${H}`);
+const lb = bars[N - 1];
+document.getElementById('ohlc').innerHTML = `A <b>${br(lb.o)}</b>M <b>${br(lb.h)}</b>m <b>${br(lb.l)}</b>F <b>${br(lb.c)}</b><span style="color:${css('--pos')}">+0,42%</span>`;
+
+// etiquetas (HTML por cima)
+const add = (html) => el.insertAdjacentHTML('beforeend', html);
+const tagAt = (v, left, k, kbg, vtxt) => add(`<div class="tag" style="left:${left}px;top:${y(v) - 13}px"><span class="k" style="background:${kbg}">${k}</span><span class="v num">${vtxt}</span></div>`);
+tagAt(E, 22, '<i class="d"></i>Pepperstone · Compra 0,60', css('--buy'), `<span class="pos">+US$ 42,10</span><span class="x">0 a 0 · ×</span>`);
+tagAt(TP, PW - 300, 'ALVO', css('--tp'), `3.660,27 · <span class="pos">+US$ 198,00</span> · 2R`);
+tagAt(SL, PW - 300, 'STOP', css('--sl'), `3.655,32 · <span class="neg">−US$ 99,00</span> · 1R`);
+const axisTag = (v, bg, txt) => add(`<div class="axis-tag num" style="top:${y(v) - 11}px;background:${bg}">${txt}</div>`);
+axisTag(TP, css('--tp'), '3.660,27'); axisTag(SL, css('--sl'), '3.655,32');
+axisTag(last, theme === 'dark' ? '#e8ecf2' : '#11141a', `<span style="color:${theme === 'dark' ? '#0d0f13' : '#fff'}">${br(last)}</span>`);
+add(`<div class="zone-label" style="left:${x(sh) + 6}px;top:${y(OF1) + 5}px;color:${css('--neg')};background:${css('--zone-sell')}">OFERTA H1</div>`);
+add(`<div class="zone-label" style="left:${x(t2 - 10) + 6}px;top:${y(fvgMid + 0.5) + 5}px;color:${css('--accent')};background:${css('--zone-buy')}">FVG 15m</div>`);
+add(`<div class="zone-label" style="left:${x(2)}px;top:${y(PDH) - 21}px;color:${css('--muted')}">PDH ${br(PDH)}</div>`);
+add(`<div class="kz" style="left:${x(14)}px;color:#2563eb;background:rgba(37,99,235,.08)">LONDRES</div>`);
+add(`<div class="kz" style="left:${x(62)}px;color:#e5484d;background:rgba(229,72,77,.08)">NOVA YORK</div>`);
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Apex Móvel",
+  "short_name": "Apex",
+  "description": "O Apex do seu PC no celular: posições, ordens pela BoletaRisco e avisos.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/m-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/m-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/m-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

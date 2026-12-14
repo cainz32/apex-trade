@@ -1,0 +1,12 @@
+project_id = "trade-journal"
+
+[auth]
+site_url = "https://cainz32.github.io/trade-journal-site/"
+additional_redirect_urls = ["https://cainz32.github.io/trade-journal-site/", "http://127.0.0.1:8765/journal/"]
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[functions.candles]
+verify_jwt = false

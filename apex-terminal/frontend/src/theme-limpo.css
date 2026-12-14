@@ -1,0 +1,135 @@
+/* ===== Visual "Limpo" (estilo Open Market): tudo plano, fundo liso igual ao do gráfico, linhas finas, sem sombra nem vidro.
+   Liga em Configurações > Geral > Visual. Vale no tema escuro e no claro. ===== */
+html[data-look="limpo"] { --l-bg: #0e0f11; --l-line: #1e2024; --l-soft: #17191c; --l-soft2: #1c1e22; --l-ink: #e9eaec; --l-mute: #8b9097; --l-up: #4cc3e6; --l-down: #d0505e; }
+html[data-look="limpo"][data-theme="light"] { --l-bg: #ffffff; --l-line: #ececec; --l-soft: #f6f6f6; --l-soft2: #f0f0f0; --l-ink: #111214; --l-mute: #6b6f76; --l-up: #3fb6d9; --l-down: #b43542; }
+html[data-look="limpo"] body { background: var(--l-bg) !important; }
+html[data-look="limpo"] .apex-b { --b-line: var(--l-line); --b-muted: var(--l-mute); --b-ink: var(--l-ink); }
+
+/* Barras e painéis: planos, mesma cor do gráfico, só uma linha fina de borda. */
+html[data-look="limpo"] .b-glass { background: var(--l-bg) !important; border: 1px solid var(--l-line) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html[data-look="limpo"] .apex-b.foco .b-topbar, html[data-look="limpo"] .apex-b .b-topright { border-radius: 10px; }
+html[data-look="limpo"] .apex-b .b-tools { border-radius: 10px; }
+html[data-look="limpo"] .apex-b .b-views { background: var(--l-soft); }
+html[data-look="limpo"] .apex-b .b-views button.active, html[data-look="limpo"] .apex-b .dt-main.active { background: var(--l-soft2); color: var(--l-ink); }
+html[data-look="limpo"] .apex-b .b-btn:hover, html[data-look="limpo"] .apex-b .b-icon:hover, html[data-look="limpo"] .apex-b .dt-main:hover { background: var(--l-soft); }
+html[data-look="limpo"] .apex-b .acc-pill { background: var(--l-soft) !important; }
+
+/* Gráficos: sem moldura nem cantos; separados por uma linha de 1 px (como na Open Market). */
+html[data-look="limpo"] .b-stage .chart-grid { gap: 1px; background: var(--l-line); }
+html[data-look="limpo"] .b-stage .chart-grid.single { background: transparent; }
+html[data-look="limpo"] .apex-b .chart-card, html[data-look="limpo"] .apex-b.foco .chart-card { background: var(--l-bg); border-color: transparent !important; border-radius: 0; box-shadow: none !important; }
+html[data-look="limpo"] .apex-b .chart-slot .chart-card.active { box-shadow: inset 0 2px 0 var(--acct, var(--l-up)) !important; }
+html[data-look="limpo"] .apex-b .chart-grid.single .chart-slot .chart-card.active { box-shadow: none !important; }
+html[data-look="limpo"] .apex-b.foco .chart-grid.single .chart-card::before { display: none; }
+html[data-look="limpo"] .apex-b .chart-canvas-wrap { background: var(--l-bg); }
+html[data-look="limpo"] .apex-b .chart-card-header { border-bottom: 1px solid var(--l-line); background: var(--l-bg); }
+
+/* Boleta: plana, botões Vender/Comprar só com um toque de cor. */
+html[data-look="limpo"] .apex-b .boleta-card.boleta-compact { background: var(--l-bg) !important; box-shadow: none !important; border-color: var(--l-line); }
+html[data-look="limpo"] .boleta-compact .boleta-sides { box-shadow: none; border: 1px solid var(--l-line); }
+html[data-look="limpo"] .boleta-compact .boleta-side.sell { background: color-mix(in srgb, var(--l-down) 9%, var(--l-bg)); color: var(--l-down); }
+html[data-look="limpo"] .boleta-compact .boleta-side.buy { background: color-mix(in srgb, var(--l-up) 9%, var(--l-bg)); color: var(--l-up); }
+html[data-look="limpo"] .boleta-spread { background: var(--l-bg); border-inline: 1px solid var(--l-line); }
+html[data-look="limpo"] .boleta-compact .boleta-grid input, html[data-look="limpo"] .boleta-compact .boleta-head select { background: var(--l-soft); border-color: transparent; }
+html[data-look="limpo"] .boleta-compact .boleta-manage button.key { background: transparent; box-shadow: none; }
+html[data-look="limpo"] .boleta-prev { background: var(--l-soft); border-color: transparent; }
+
+/* Pílula de compra/venda e preço grande: planos. */
+html[data-look="limpo"] .qt-pill { background: var(--l-bg); border: 1px solid var(--l-line); box-shadow: none; }
+html[data-look="limpo"] .chart-grid.single .chart-bigprice { font-size: 24px; }
+html[data-look="limpo"] .qt-pill .qt-sell, html[data-look="limpo"] .qt-pill button.qt-sell { background: color-mix(in srgb, var(--l-down) 9%, var(--l-bg)) !important; color: var(--l-down) !important; }
+html[data-look="limpo"] .qt-pill .qt-buy, html[data-look="limpo"] .qt-pill button.qt-buy { background: color-mix(in srgb, var(--l-up) 9%, var(--l-bg)) !important; color: var(--l-up) !important; }
+html[data-look="limpo"] .qt-pill .qt-spread { background: var(--l-bg) !important; color: var(--l-mute) !important; border-inline: 1px solid var(--l-line); }
+
+/* ===== Limpo v3: estrutura da Open Market — tudo preso nas bordas (topo, régua à esquerda, boleta à direita, status embaixo) ===== */
+html[data-look="limpo"] .apex-b { --lt: 44px; --lr: 44px; --ls: 28px; --lp: 34px; }
+html[data-look="limpo"] .apex-b::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--lt); background: var(--l-bg); border-bottom: 1px solid var(--l-line); z-index: 29; pointer-events: none; }
+html[data-look="limpo"] body, html[data-look="limpo"] .apex-b { background: var(--l-bg); }
+
+/* Topo: as duas barras viram uma faixa só, presa no alto. */
+html[data-look="limpo"] .apex-b .b-topbar, html[data-look="limpo"] .apex-b.foco .b-topbar { left: 0; top: 0; height: var(--lt); box-sizing: border-box; padding: 0 8px; border: 0 !important; border-radius: 0 !important; background: transparent !important; flex-wrap: nowrap; max-width: calc(100% - var(--tr-w, 404px)); }
+html[data-look="limpo"] .apex-b .b-topright { right: 0; top: 0; height: var(--lt); box-sizing: border-box; padding: 0 8px 0 4px; border: 0 !important; border-radius: 0 !important; background: transparent !important; }
+html[data-look="limpo"] .apex-b .b-brand { font-weight: 700; letter-spacing: -.2px; }
+html[data-look="limpo"] .apex-b .b-divider { opacity: .6; }
+
+/* Régua de desenho presa à esquerda, altura toda. */
+html[data-look="limpo"] .apex-b .b-tools { left: 0; top: var(--lt); bottom: var(--ls); max-height: none; width: var(--lr); box-sizing: border-box; padding: 6px 3px; gap: 1px; border-radius: 0 !important; border-width: 0 1px 0 0 !important; z-index: 40; }
+html[data-look="limpo"] .apex-b .b-tools .dt-main { width: 36px; height: 34px; border-radius: 7px; }
+html[data-look="limpo"] .apex-b .dt-expand { top: var(--lt); }
+html[data-look="limpo"] .apex-b .dt-flyout { left: 42px; z-index: 80; }
+
+/* Gráficos: encostados no topo, na régua, na boleta e no painel. */
+html[data-look="limpo"] .apex-b .b-stage { top: var(--lt) !important; left: var(--lr); right: 0; bottom: calc(var(--ls) + var(--lp)); }
+html[data-look="limpo"] .apex-b .b-stage.with-panel { bottom: calc(var(--ls) + 246px); }
+html[data-look="limpo"] .apex-b.with-boleta .b-stage, html[data-look="limpo"] .apex-b.with-boleta .b-panel, html[data-look="limpo"] .apex-b.with-boleta .b-dock { right: var(--boleta-w, 256px); }
+html[data-look="limpo"] .apex-b.boleta-min .b-stage, html[data-look="limpo"] .apex-b.boleta-min .b-panel, html[data-look="limpo"] .apex-b.boleta-min .b-dock { right: 56px; }
+html[data-look="limpo"] .apex-b.tools-collapsed .b-stage, html[data-look="limpo"] .apex-b.tools-collapsed .b-panel, html[data-look="limpo"] .apex-b.tools-collapsed .b-dock { left: 22px; }
+html[data-look="limpo"] .apex-b.with-watchlist .b-stage, html[data-look="limpo"] .apex-b.with-watchlist .b-panel, html[data-look="limpo"] .apex-b.with-watchlist .b-dock { left: calc(var(--lr) + 270px); }
+html[data-look="limpo"] .apex-b .b-watchlist { left: var(--lr); top: var(--lt); bottom: var(--ls); max-height: none; width: 270px; box-sizing: border-box; border-radius: 0; border-width: 0 1px 0 0; background: var(--l-bg) !important; }
+
+/* Boleta presa à direita, do topo até a barra de status. */
+html[data-look="limpo"] .apex-b .boleta-card.boleta-compact, html[data-look="limpo"] .apex-b .boleta-card.boleta-mini { top: var(--lt); right: 0; bottom: var(--ls); border-radius: 0 !important; border-width: 0 0 0 1px !important; border-top: 0 !important; }
+html[data-look="limpo"] .apex-b .boleta-card.boleta-compact { width: var(--boleta-w, 256px); }
+html[data-look="limpo"] .apex-b .boleta-card.boleta-mini { width: 56px; }
+html[data-look="limpo"] .apex-b .boleta-resize { top: var(--lt); bottom: var(--ls); right: calc(var(--boleta-w, 256px) - 5px); }
+
+/* Painel de baixo: abas finas presas acima da barra de status. */
+html[data-look="limpo"] .apex-b .b-panel { left: var(--lr); right: 0; bottom: var(--ls); height: 246px; border-radius: 0 !important; border-width: 1px 0 0 0 !important; }
+html[data-look="limpo"] .apex-b .b-dock { left: var(--lr); right: 0; bottom: var(--ls); transform: none; height: var(--lp); box-sizing: border-box; padding: 0 12px; border-radius: 0 !important; border-width: 1px 0 0 0 !important; max-width: none; flex-wrap: nowrap; overflow: hidden; }
+html[data-look="limpo"] .apex-b .b-version { display: none; }
+
+/* Barra de status (só no Limpo). */
+.b-status { display: none; }
+html[data-look="limpo"] .apex-b .b-status { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; height: var(--ls); box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 0 10px; border-top: 1px solid var(--l-line); background: var(--l-bg); color: var(--l-mute); font-size: 11.5px; white-space: nowrap; overflow: hidden; }
+.b-status .chip { display: inline-flex; align-items: center; gap: 6px; height: 19px; padding: 0 8px; border-radius: 6px; background: var(--l-soft); color: var(--l-ink); font-weight: 500; border: 0; font: inherit; cursor: pointer; }
+.b-status .chip.dark { background: var(--l-ink); color: var(--l-bg); }
+.b-status .dot { width: 6px; height: 6px; border-radius: 50%; background: #2fbf71; }
+.b-status .dot.off { background: #d0505e; }
+.b-status .ev { display: inline-flex; align-items: center; gap: 6px; }
+.b-status .ev i { width: 16px; height: 2px; border-radius: 1px; background: #e4573d; }
+.b-status .sp { flex: 1; }
+.b-status b { color: var(--l-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Topo compacto no Limpo: botões só com ícone (o nome aparece ao passar o mouse), contas numa linha. */
+html[data-look="limpo"] .apex-b .b-topbar .b-views { background: transparent; padding: 0; gap: 0; }
+html[data-look="limpo"] .apex-b .b-topbar .b-views button, html[data-look="limpo"] .apex-b .b-topbar > .b-btn, html[data-look="limpo"] .apex-b .b-topbar .b-menu-wrap > .b-btn { font-size: 0; gap: 0; padding: 0 8px; height: 30px; }
+html[data-look="limpo"] .apex-b .b-topbar .b-cmdk kbd { font-size: 10px; margin-left: 5px; }
+html[data-look="limpo"] .apex-b .b-topbar .b-menu-wrap > .b-btn svg + svg { margin-left: 2px; }
+html[data-look="limpo"] .apex-b .ws-tabs kbd { display: none; }
+html[data-look="limpo"] .apex-b .acc-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-left: 0; border-radius: 13px; background: var(--l-soft) !important; }
+html[data-look="limpo"] .apex-b .acc-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--acct); }
+html[data-look="limpo"] .apex-b .acc-pill .acc-pill-name { font-family: Inter, sans-serif; font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--l-ink); max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-look="limpo"] .apex-b .acc-pill b { font-family: Inter, sans-serif; font-size: 11.5px; font-weight: 500; color: var(--l-mute); }
+html[data-look="limpo"] .apex-b .acc-pill small { display: none; }
+html[data-look="limpo"] .apex-b .acc-bar-items { padding: 0; gap: 4px; }
+html[data-look="limpo"] .apex-b .boleta-card.boleta-compact, html[data-look="limpo"] .apex-b .boleta-card.boleta-mini { box-sizing: border-box; }
+html[data-look="limpo"] .apex-b .b-topright .acc-button { font-size: 0; gap: 4px; padding: 0 6px; }
+html[data-look="limpo"] .apex-b .b-topright .acc-button > * { font-size: 12px; }
+html[data-look="limpo"] .apex-b .b-topright .acc-button > span:not([class*="dot"]):not(:empty) { display: none; }
+html[data-look="limpo"] .apex-b .guard-chip.off { font-size: 0; gap: 0; padding: 0 8px; }
+html[data-look="limpo"] .apex-b .b-topright { gap: 4px; }
+html[data-look="limpo"] .apex-b .b-topright .b-icon { width: 30px; height: 30px; }
+html[data-look="limpo"] .apex-b .b-topright .b-boleta { height: 30px; padding: 0 12px; }
+html[data-look="limpo"] .apex-b .tm-name { max-width: 90px; }
+html[data-look="limpo"] .apex-b .ws-tabs { min-width: 0; flex-shrink: 1; overflow: hidden; }
+html[data-look="limpo"] .apex-b .ws-tabs button { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 9px; }
+.boleta-compact .boleta-head { min-width: 0; }
+.boleta-compact .boleta-head select { min-width: 72px; flex: 1 1 auto; }
+.boleta-compact .boleta-head .boleta-badge { flex: 0 0 auto; }
+html[data-look="limpo"] .apex-b .b-topbar .b-cmdk kbd { white-space: nowrap; }
+.boleta-compact .boleta-head { gap: 4px !important; }
+.boleta-compact .boleta-head select { min-width: 86px; padding-left: 6px; padding-right: 2px; }
+.boleta-compact .boleta-head .boleta-badge { padding: 0 6px; font-size: 10px; }
+.boleta-compact .boleta-head .icon-button, .boleta-compact .boleta-head .boleta-eye { width: 24px; flex: 0 0 auto; }
+
+/* Painel e Notícias no visual Limpo: cartões planos na cor do fundo, só com linha fina. */
+html[data-look="limpo"] .db, html[data-look="limpo"] .ec { background: var(--l-bg); --db-surface: var(--l-bg); }
+html[data-look="limpo"] .db-card, html[data-look="limpo"] .db-tile, html[data-look="limpo"] .db-today, html[data-look="limpo"] .ec-table, html[data-look="limpo"] .ec-next, html[data-look="limpo"] .db-drawer { background: var(--l-bg) !important; border: 1px solid var(--l-line) !important; box-shadow: none !important; }
+html[data-look="limpo"] .db-tile.hero { background: var(--l-soft) !important; }
+html[data-look="limpo"] .db-leak { background: color-mix(in srgb, var(--l-down) 6%, var(--l-bg)); border-color: color-mix(in srgb, var(--l-down) 22%, var(--l-line)); }
+html[data-look="limpo"] .db-seg, html[data-look="limpo"] .ec-filters .db-seg { background: var(--l-soft); }
+html[data-look="limpo"] .db-head select, html[data-look="limpo"] .ec-ccys button, html[data-look="limpo"] .ec-impacts button { background: var(--l-soft); border-color: var(--l-line); }
+html[data-look="limpo"] .ec-row.head, html[data-look="limpo"] .ec-day { background: var(--l-soft); }
+html[data-look="limpo"] .db-today-guard { background: var(--l-soft); }
+html[data-look="limpo"] .db, html[data-look="limpo"] .ec { --db-pos: var(--l-up); }
+html[data-look="limpo"] .apex-b .db, html[data-look="limpo"] .apex-b .ec { inset: calc(var(--lt) + 10px) 16px calc(var(--ls) + 6px) 16px; }

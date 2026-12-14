@@ -1,0 +1,82 @@
+name: Instalador Windows
+
+# Gera o instalador do Apex Terminal num Windows real e publica em Releases.
+# Roda sozinho a cada mudança no Apex (repositório público: minutos do Actions grátis) e também pelo botão "Run workflow".
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apex-terminal/**'
+      - 'trade-journal/src/**'
+      - 'trade-journal/public/**'
+      - 'mt5/BoletaRisco/**'
+      - '.github/workflows/instalador-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apex-terminal
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apex-terminal/package-lock.json
+            trade-journal/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Trade Journal para o navegador (abre em /journal/)
+        working-directory: trade-journal
+        shell: bash
+        run: npm ci && npm run build:web
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+
+      - name: Dependencias
+        run: npm ci
+
+      - name: Python 3.14 embutido + pacotes do conector
+        run: python scripts/prepare_python_win.py
+
+      - name: Teste rapido do conector com o Python embutido
+        working-directory: apex-terminal/backend
+        run: |
+          ..\build\python\python.exe -c "import fastapi, uvicorn, websockets, dotenv, MetaTrader5, numpy, sys; sys.path.insert(0, '.'); import app.main; print('conector OK', sys.version.split()[0], MetaTrader5.__version__)"
+
+      - name: Testes do backend
+        shell: bash
+        run: |
+          python -m pip install -q fastapi uvicorn python-dotenv httpx
+          cd backend && python -m unittest discover -s tests -t .
+
+      - name: Gerar instalador
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      # O instalador vai só para Releases (sem cota). A cópia em "artifacts" enchia a cota de
+      # armazenamento do Actions (~100 MB por build) e fazia a build falhar.
+
+      - name: Publicar em Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: instalador-${{ github.run_number }}
+          name: Apex Terminal ${{ github.run_number }} (build ${{ github.run_number }})
+          prerelease: true
+          body: |
+            Instalador do Apex Terminal para Windows (x64).
+            Baixe **Apex-Terminal-Setup-*.exe** abaixo, em Assets.
+            O Windows pode avisar "O Windows protegeu o computador": clique em Mais informações > Executar assim mesmo.
+          files: apex-terminal/release/*.exe

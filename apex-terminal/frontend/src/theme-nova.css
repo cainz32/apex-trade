@@ -1,0 +1,212 @@
+/* ===== Apex 2.1 — "nova cara": paleta, topo numa linha, gráfico, boleta, lista, posições e barra de status.
+   Só vale com <html data-ui="nova"> sobre a estrutura encaixada (data-look="limpo"). Desligar em
+   Configurações › Geral › Visual novo volta ao Apex 2.0. ===== */
+html[data-ui="nova"][data-look="limpo"] {
+  --l-bg: #ffffff; --l-line: #e4e7ec; --l-soft: #f4f5f7; --l-soft2: #e8efff; --l-ink: #11141a; --l-mute: #687080;
+  --l-up: #12a37c; --l-down: #e5484d;
+  --n-surface: #ffffff; --n-surface2: #f6f7f9; --n-chart: #ffffff; --n-accent: #2563eb; --n-accent-soft: #e8efff;
+  --n-pos: #0f9f6e; --n-neg: #e5484d; --n-warn: #d98a1c; --n-dim: #9ba2ae; --n-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+}
+html[data-ui="nova"][data-look="limpo"]:not([data-theme="light"]) {
+  --l-bg: #12151b; --l-line: #232933; --l-soft: #181c23; --l-soft2: rgba(79, 140, 255, .14); --l-ink: #e8ecf2; --l-mute: #8b94a4;
+  --l-up: #22c193; --l-down: #f0545a;
+  --n-surface: #12151b; --n-surface2: #181c23; --n-chart: #0e1116; --n-accent: #4f8cff; --n-accent-soft: rgba(79, 140, 255, .14);
+  --n-pos: #2bc48a; --n-neg: #f0545a; --n-warn: #f0a63a; --n-dim: #5d6574; --n-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+html[data-ui="nova"][data-look="limpo"] body, html[data-ui="nova"][data-look="limpo"] .apex-b { font-feature-settings: "tnum" 1, "cv11" 1; }
+html[data-ui="nova"][data-look="limpo"] .apex-b { --lt: 56px; --ls: 30px; --lr: 52px; --b-accent: var(--n-accent); }
+html[data-ui="nova"][data-look="limpo"] .apex-b::before { background: var(--n-surface) !important; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-tools, html[data-ui="nova"][data-look="limpo"] .apex-b .b-status,
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-dock, html[data-ui="nova"][data-look="limpo"] .apex-b .b-panel,
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-watchlist { background: var(--n-surface) !important; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .chart-card, html[data-ui="nova"][data-look="limpo"] .apex-b .chart-canvas-wrap { background: var(--n-chart); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-tools .dt-main { width: 40px; height: 38px; border-radius: 10px; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-tools .dt-main.active { background: var(--n-accent-soft); color: var(--n-accent); }
+
+/* ---------- topo numa linha ---------- */
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar { gap: 10px; padding: 0 10px; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-brand, html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-logo { font: 700 18px Inter, sans-serif; letter-spacing: -.02em; }
+.nv-sym { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 11px 0 7px; border-radius: 11px; border: 1px solid var(--l-line); background: var(--n-surface2); color: var(--l-ink); cursor: pointer; flex: none; font-family: Inter, sans-serif; }
+.nv-sym:hover { border-color: color-mix(in srgb, var(--n-accent) 45%, var(--l-line)); }
+.nv-sym-name { font: 700 15px Inter, sans-serif; letter-spacing: -.01em; }
+.nv-sym-px { font: 600 15px Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.nv-chg { font: 600 12px Inter, sans-serif; padding: 2px 7px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.nv-chg.up { color: var(--n-pos); background: color-mix(in srgb, var(--n-pos) 13%, transparent); }
+.nv-chg.dn { color: var(--n-neg); background: color-mix(in srgb, var(--n-neg) 13%, transparent); }
+.nv-dim { color: var(--n-dim); }
+.nv-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--n-surface2); border: 1px solid var(--l-line); flex: none; }
+.nv-seg button { border: 0; background: transparent; color: var(--l-mute); font: 600 12.5px Inter, sans-serif; height: 30px; min-width: 36px; padding: 0 10px; border-radius: 8px; cursor: pointer; }
+.nv-seg button:hover { color: var(--l-ink); }
+.nv-seg button.on { background: var(--n-surface); color: var(--l-ink); box-shadow: var(--n-shadow); }
+html[data-ui="nova"][data-look="limpo"]:not([data-theme="light"]) .nv-seg button.on { background: #262c36; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-views, html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar > .b-btn,
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-menu-wrap > .b-btn, html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-cmdk { flex: none; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar > .b-btn, html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-menu-wrap > .b-btn,
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-cmdk { height: 38px; border-radius: 10px; border: 1px solid var(--l-line); background: var(--n-surface2); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-views { border: 1px solid var(--l-line); border-radius: 11px; padding: 3px; background: var(--n-surface2); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-views button { height: 30px; border-radius: 8px; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-views button.active { background: var(--n-surface); box-shadow: var(--n-shadow); }
+@media (max-width: 1650px) { .nv-sym .nv-chg { display: none; } }
+@media (max-width: 1480px) { .nv-sym .nv-sym-px { display: none; } }
+
+/* cartão "Executando em" */
+.nv-exec-wrap { position: relative; flex: none; }
+.nv-exec { display: inline-flex; align-items: center; gap: 12px; height: 42px; padding: 0 14px 0 11px; border-radius: 12px; border: 1px solid var(--l-line); background: var(--n-surface2); color: var(--l-ink); cursor: pointer; font-family: Inter, sans-serif; }
+.nv-exec:hover { border-color: color-mix(in srgb, var(--n-accent) 45%, var(--l-line)); }
+.nv-exec small { display: block; color: var(--n-dim); font: 600 10.5px Inter, sans-serif; letter-spacing: .03em; }
+.nv-exec-who { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.nv-exec-who small { text-transform: uppercase; }
+.nv-exec-who b { display: inline-flex; align-items: center; gap: 6px; font: 700 13px Inter, sans-serif; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.nv-exec-who b i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.nv-exec-who em { font-style: normal; font-size: 11px; color: var(--l-mute); padding: 0 5px; border-radius: 5px; background: var(--l-soft); }
+.nv-exec-sep { width: 1px; height: 24px; background: var(--l-line); }
+.nv-exec-v { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+.nv-exec-v b { font: 700 14px Inter, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nv-exec .pos, .nv-exec-menu .pos { color: var(--n-pos); } .nv-exec .neg, .nv-exec-menu .neg { color: var(--n-neg); }
+.nv-exec-menu { width: 300px; right: 0; top: 50px; padding: 10px; }
+.nv-exec-acc { padding: 10px 6px; border-top: 1px solid var(--l-line); }
+.nv-exec-acc:first-of-type { border-top: 0; }
+.nv-exec-acc > b { display: flex; align-items: center; gap: 7px; font: 700 13px Inter, sans-serif; margin-bottom: 6px; }
+.nv-exec-acc > b i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.nv-exec-acc dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font: 500 12px Inter, sans-serif; }
+.nv-exec-acc dt { color: var(--l-mute); } .nv-exec-acc dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nv-exec-manage { width: 100%; height: 34px; margin-top: 6px; border-radius: 9px; border: 1px solid var(--l-line); background: var(--l-soft); color: var(--l-ink); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
+/* ícones e botões do topo direito */
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topright { gap: 8px; padding-right: 12px; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topright .b-icon, html[data-ui="nova"][data-look="limpo"] .apex-b .brain-chip,
+html[data-ui="nova"][data-look="limpo"] .apex-b .guard-chip, html[data-ui="nova"][data-look="limpo"] .apex-b .tm-btn, html[data-ui="nova"][data-look="limpo"] .apex-b .acc-button.compact {
+  height: 38px; min-width: 38px; border-radius: 10px; border: 1px solid var(--l-line); background: var(--n-surface2); justify-content: center; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .guard-chip:not(.off):not(.stop) { color: var(--n-pos); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .guard-chip.stop { background: color-mix(in srgb, var(--n-neg) 12%, var(--n-surface)); color: var(--n-neg); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .brain-chip { color: #7c6cf2; position: relative; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .brain-chip em { position: absolute; top: -4px; right: -4px; background: #7c6cf2; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .dp-zerobtn { height: 38px; padding: 0 13px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--n-neg) 40%, transparent); background: transparent; color: var(--n-neg); font: 700 12.5px Inter, sans-serif; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .dp-zerobtn:hover { background: color-mix(in srgb, var(--n-neg) 10%, transparent); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topright .b-boleta { height: 40px; padding: 0 18px; border-radius: 11px; background: var(--l-ink); color: var(--n-surface); font: 700 13.5px Inter, sans-serif; border: 0; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-topright .b-boleta.active { box-shadow: 0 0 0 3px color-mix(in srgb, var(--n-accent) 35%, transparent); }
+
+/* ---------- gráfico ---------- */
+/* Um gráfico só: ativo e tempo gráfico ficam no topo; os botões do gráfico flutuam no canto (o gráfico ganha a altura toda). */
+html[data-ui="nova"][data-look="limpo"] .apex-b .chart-grid.single .chart-card { position: relative; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .chart-grid.single .chart-card-header { position: absolute; top: 8px; right: 84px; left: auto; z-index: 6; height: 32px; flex: none; padding: 0 4px; border: 1px solid var(--l-line) !important; border-radius: 10px; background: var(--n-surface) !important; box-shadow: var(--n-shadow); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .chart-grid.single .chart-symbol-group { display: none; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .chart-grid.single .chart-card-actions { gap: 2px; }
+/* etiquetas das ordens no gráfico */
+html[data-ui="nova"][data-look="limpo"] .tl-label { height: 26px; top: -13px; border-radius: 8px; border-width: 1px; background: var(--n-surface); font: 700 11.5px Inter, sans-serif; box-shadow: var(--n-shadow); }
+html[data-ui="nova"][data-look="limpo"] .tl-acct { display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; color: #fff; font: 700 11.5px Inter, sans-serif; }
+html[data-ui="nova"][data-look="limpo"] .tl-acct::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .85); }
+html[data-ui="nova"][data-look="limpo"] .tl-qty { padding: 0 8px; font: 700 11.5px Inter, sans-serif; }
+html[data-ui="nova"][data-look="limpo"] .tl-text { padding: 0 9px; font: 700 11.5px Inter, sans-serif; font-variant-numeric: tabular-nums; }
+html[data-ui="nova"][data-look="limpo"] .tl-x { border-left-color: var(--l-line); color: var(--l-mute); }
+.tl-be { display: grid; place-items: center; padding: 0 8px; border: 0; border-left: 1px solid rgba(127, 127, 127, .25); background: transparent; color: var(--b-muted, #8b94a4); font: 700 11px Inter, sans-serif; cursor: pointer; white-space: nowrap; }
+.tl-be:hover { color: #fff; background: #2563eb; }
+
+/* ---------- boleta em cartões ---------- */
+html[data-ui="nova"][data-look="limpo"] .bx {
+  --bx-bg: var(--n-surface); --bx-field: var(--n-surface2); --bx-field2: var(--n-surface2); --bx-line: var(--l-line); --bx-line2: var(--l-line);
+  --bx-ink: var(--l-ink); --bx-muted: var(--l-mute); --bx-dim: var(--n-dim); --bx-accent: var(--n-accent); --bx-on: var(--n-accent-soft);
+  --bx-buy: #2563eb; --bx-sell: #e5484d; --bx-pos: var(--n-pos); --bx-neg: var(--n-neg);
+  gap: 13px; padding: 16px 16px 12px; font-family: Inter, sans-serif;
+}
+html[data-ui="nova"][data-look="limpo"] .apex-b.with-boleta .boleta-card.bx { border-top: 0 !important; }
+html[data-ui="nova"][data-look="limpo"] .bx .mono { font-family: Inter, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+html[data-ui="nova"][data-look="limpo"] .bx-label { color: var(--n-dim); font-size: 10.5px; letter-spacing: .08em; }
+html[data-ui="nova"][data-look="limpo"] .bx-title strong { font-size: 16px; }
+html[data-ui="nova"][data-look="limpo"] .bx-acct { height: 34px; border-radius: 10px; }
+html[data-ui="nova"][data-look="limpo"] .bx-side { border-radius: 13px; min-height: 66px; }
+html[data-ui="nova"][data-look="limpo"] .bx-side b { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+html[data-ui="nova"][data-look="limpo"] .bx-lot { border-radius: 13px; }
+html[data-ui="nova"][data-look="limpo"] .bx-seg { border-radius: 11px; }
+html[data-ui="nova"][data-look="limpo"] .bx-big, html[data-ui="nova"][data-look="limpo"] .bx-big-row { border-radius: 12px; }
+html[data-ui="nova"][data-look="limpo"] .bx-chips button { border-radius: 10px; height: 34px; }
+html[data-ui="nova"][data-look="limpo"] .bx-sum { border-radius: 13px; padding: 12px 14px; gap: 10px; }
+.bx-sum > .bx-rr { grid-column: 1 / -1; display: flex; flex-direction: row; gap: 3px; height: 26px; padding: 9px 11px; box-sizing: border-box; }
+.bx-rr i { display: block; height: 8px; border-radius: 4px; }
+.bx-rr i.l { background: var(--bx-neg, #e5484d); } .bx-rr i.g { background: var(--bx-pos, #0f9f6e); }
+html[data-ui="nova"][data-look="limpo"] .bx-results { border-radius: 13px; padding: 11px 13px; background: color-mix(in srgb, var(--n-pos) 8%, var(--n-surface)); border-color: color-mix(in srgb, var(--n-pos) 28%, var(--l-line)); }
+html[data-ui="nova"][data-look="limpo"] .bx-results:has(span.err) { background: color-mix(in srgb, var(--n-neg) 7%, var(--n-surface)); border-color: color-mix(in srgb, var(--n-neg) 28%, var(--l-line)); }
+html[data-ui="nova"][data-look="limpo"] .bx-manage button { border-radius: 11px; height: 38px; }
+html[data-ui="nova"][data-look="limpo"] .bx-warn, html[data-ui="nova"][data-look="limpo"] .bx-alert { border-radius: 12px; }
+
+/* ---------- lista de ativos por grupo ---------- */
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-watchlist { width: 264px; }
+html[data-ui="nova"][data-look="limpo"] .apex-b.with-watchlist .b-stage, html[data-ui="nova"][data-look="limpo"] .apex-b.with-watchlist .b-panel,
+html[data-ui="nova"][data-look="limpo"] .apex-b.with-watchlist .b-dock { left: calc(var(--lr) + 264px); }
+html[data-ui="nova"][data-look="limpo"] .b-watch-head { display: none; }
+html[data-ui="nova"][data-look="limpo"] .b-watchlist .b-search { height: 36px; border-radius: 10px; background: var(--n-surface2); border: 1px solid var(--l-line); }
+.b-watch-gtitle { padding: 12px 10px 5px; color: var(--n-dim, #9ba2ae); font: 700 10.5px Inter, sans-serif; letter-spacing: .08em; }
+html[data-ui="nova"][data-look="limpo"] .b-watch-items .b-watch-row { padding: 8px 26px 8px 10px; border-radius: 11px; gap: 10px; }
+html[data-ui="nova"][data-look="limpo"] .b-watch-items .b-watch-row.selected { background: var(--n-accent-soft); }
+html[data-ui="nova"][data-look="limpo"] .b-watch-row strong { font: 700 13px Inter, sans-serif; }
+html[data-ui="nova"][data-look="limpo"] .b-watch-row small { font: 500 11px Inter, sans-serif; color: var(--n-dim); }
+html[data-ui="nova"][data-look="limpo"] .b-watch-quote strong { font: 600 13px Inter, sans-serif; font-variant-numeric: tabular-nums; }
+html[data-ui="nova"][data-look="limpo"] .b-watch-quote small { font-weight: 600; }
+html[data-ui="nova"][data-look="limpo"] .b-watch-quote small.pos { color: var(--n-pos); } html[data-ui="nova"][data-look="limpo"] .b-watch-quote small.neg { color: var(--n-neg); }
+
+/* ---------- posições: tabela fixa com botões em cada linha ---------- */
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-panel { height: 172px; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-stage.with-panel { bottom: calc(var(--ls) + 172px); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-panel-tabs { padding: 7px 12px 5px; border-bottom: 0; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-panel-tabs > button { height: 28px; border-radius: 8px; font: 600 12.5px Inter, sans-serif; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-panel-tabs > button.active { background: var(--n-surface2); color: var(--l-ink); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-panel-tabs > button span { font-size: 10.5px; padding: 1px 6px; border-radius: 6px; background: var(--n-accent-soft); color: var(--n-accent); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-total b { font-size: 14px; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-panel-body { padding: 0 12px 8px; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-row { font-family: Inter, sans-serif; font-weight: 600; font-size: 12.5px; align-items: center; color: var(--l-ink); border-bottom-color: var(--l-line); padding: 7px 4px; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-row.head { font-weight: 700; font-size: 10.5px; letter-spacing: .06em; color: var(--n-dim); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-row.with-acts { grid-template-columns: 1.2fr .8fr .7fr 1fr 1fr 1fr 1fr 1fr 1.6fr; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-row.with-acct.with-acts { grid-template-columns: 1fr 1fr .8fr .6fr 1fr 1fr 1fr 1fr 1fr 1.6fr; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-acct { display: inline-flex; align-items: center; gap: 6px; color: var(--l-ink) !important; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-acct::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .nv-side { justify-self: start; font: 700 11px Inter, sans-serif; padding: 2px 8px; border-radius: 6px; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .nv-side.buy { color: var(--n-accent) !important; background: var(--n-accent-soft); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .nv-side.sell { color: var(--n-neg) !important; background: color-mix(in srgb, var(--n-neg) 12%, transparent); }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-row .nv-sl { color: var(--n-neg); } html[data-ui="nova"][data-look="limpo"] .apex-b .b-row .nv-tp { color: var(--n-pos); }
+.nv-r { font-size: 11px; font-weight: 600; opacity: .8; }
+.nv-acts { display: flex; gap: 6px; justify-content: flex-end; }
+.nv-acts button { height: 26px; padding: 0 9px; border-radius: 7px; border: 1px solid var(--l-line, #e4e7ec); background: transparent; color: var(--l-mute, #687080); font: 600 11.5px Inter, sans-serif; cursor: pointer; display: inline-grid; place-items: center; }
+.nv-acts button:hover { color: var(--l-ink, #11141a); background: var(--l-soft, #f4f5f7); }
+.nv-acts button.x:hover { color: #fff; background: var(--n-neg, #e5484d); border-color: transparent; }
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-dock { font-family: Inter, sans-serif; }
+
+/* ---------- barra de status ---------- */
+html[data-ui="nova"][data-look="limpo"] .apex-b .b-status { gap: 16px; padding: 0 14px; font: 600 11.5px Inter, sans-serif; }
+html[data-ui="nova"][data-look="limpo"] .b-status .chip { background: transparent; color: var(--l-mute); padding: 0 2px; height: 22px; }
+html[data-ui="nova"][data-look="limpo"] .b-status .chip:hover { color: var(--l-ink); }
+.b-status .nv-link em { font-style: normal; color: var(--n-dim, #9ba2ae); font-weight: 600; margin-left: 2px; }
+.b-status .dot.chart { background: var(--n-dim, #9ba2ae); }
+html[data-ui="nova"][data-look="limpo"] .b-status .ev { color: var(--n-warn); }
+html[data-ui="nova"][data-look="limpo"] .b-status .ev i { background: var(--n-warn); }
+.b-status .nv-plan { color: var(--l-mute, #687080); }
+
+/* ---------- telas menores: o topo encolhe sem sobrepor (some o que é menos importante primeiro) ---------- */
+@media (max-width: 1820px) {
+  html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar { gap: 7px; }
+  .nv-seg button { min-width: 30px; padding: 0 7px; }
+  html[data-ui="nova"][data-look="limpo"] .apex-b .b-topright { gap: 6px; }
+}
+@media (max-width: 1700px) {
+  html[data-ui="nova"][data-look="limpo"] .apex-b .b-topright .tm { display: none; }
+  .nv-exec { gap: 9px; padding: 0 10px 0 9px; }
+  .nv-exec-who small { display: none; }
+}
+@media (max-width: 1700px) {
+  html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-cmdk kbd { display: none; }
+}
+@media (max-width: 1560px) {
+  .nv-exec-eq small, .nv-exec-day small { display: none; }
+}
+@media (max-width: 1400px) {
+  /* a busca continua no Ctrl+K e no clique no ativo do topo */
+  html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar .b-cmdk { display: none; }
+  html[data-ui="nova"][data-look="limpo"] .apex-b .b-topbar { gap: 5px; padding: 0 6px; }
+  .nv-seg button { min-width: 28px; padding: 0 5px; }
+}
+@media (max-width: 1440px) {
+  .nv-exec .nv-exec-day { display: none; }
+}
+
+/* Uma barra de tempo só: a do topo (muda o gráfico ativo). Vale no Atual e no Limpo, com 1 ou vários gráficos. */
+html[data-ui="nova"] .apex-b .chart-card-header .tf-group { display: none; }
+html[data-ui="nova"] .nv-seg .nv-tf-more { display: inline-flex; align-items: center; justify-content: center; padding: 0 7px; opacity: .75; }
+html[data-ui="nova"] .nv-seg .nv-tf-more:hover { opacity: 1; }

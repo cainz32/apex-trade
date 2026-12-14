@@ -1,0 +1,44 @@
+name: Instalador Trade Journal
+
+# Gera o instalador do Trade Journal para Windows e publica em Releases (journal-N).
+# Roda sozinho a cada mudança no Trade Journal (repositório público: minutos do Actions grátis) e também pelo botão "Run workflow".
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'trade-journal/**'
+      - '.github/workflows/instalador-journal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: trade-journal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: trade-journal/package-lock.json
+      - name: Dependencias
+        run: npm ci
+      - name: Gerar instalador
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Publicar em Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: journal-${{ github.run_number }}
+          name: Trade Journal ${{ github.run_number }}
+          prerelease: true
+          body: |
+            Trade Journal para Windows (x64). Baixe **Trade-Journal-Setup-*.exe** abaixo, em Assets.
+            O Windows pode avisar "O Windows protegeu o computador": clique em Mais informações > Executar assim mesmo.
+          files: trade-journal/release/*.exe
