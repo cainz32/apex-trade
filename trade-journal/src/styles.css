@@ -529,7 +529,7 @@ label.ghost.on { border-color: var(--acc); color: var(--acc); }
 .cl-card p { margin: 0 0 12px; line-height: 1.5; } .cl-card .row-btns { margin-bottom: 12px; }
 .cl-pw { display: flex; gap: 8px; max-width: 420px; margin-bottom: 10px; } .cl-pw input { flex: 1; min-width: 0; }
 .cl-btn.in { color: var(--pos); } .cl-btn.in.error { color: var(--neg); } .cl-btn.in.syncing { color: var(--acc); }
-.welcome-bg { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.welcome-bg { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .welcome { width: min(420px, 100%); padding: 28px 26px 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 90px rgba(0, 0, 0, .45); background: var(--panel); }
 .welcome h2 { margin: 0; font: 800 23px/1.2 Inter, sans-serif; letter-spacing: -.02em; } .welcome p { margin: 0; line-height: 1.5; }
 .welcome .cl-form { max-width: none; } .welcome > .link { align-self: center; color: var(--mu); }

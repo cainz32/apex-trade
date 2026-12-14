@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useData } from '../lib/store';
+import { cloudAvailable } from '../lib/cloud';
+import { useCloud } from './CloudCard';
 
 export type Lang = 'pt' | 'en' | 'es';
 export const LANGS: { id: Lang; label: string }[] = [{ id: 'pt', label: 'Português' }, { id: 'en', label: 'English' }, { id: 'es', label: 'Español' }];
@@ -15,13 +17,16 @@ const TEXT: Record<Lang, { hi: (n: string) => string; hiAnon: string; quote: str
 /** Abertura: saudação com o nome e a frase da abelha. Uma vez por visita; some sozinha ou com um toque. */
 export default function Splash() {
   const d = useData();
+  const c = useCloud();
+  // no site com nuvem: a saudação só vem depois do login
+  const gated = cloudAvailable && window.tj?.web === 'browser' && !c.user;
   const [show, setShow] = useState(() => { try { return sessionStorage.getItem('tj:splash') !== '1'; } catch { return true; } });
   const [leaving, setLeaving] = useState(false);
   const close = () => { setLeaving(true); window.setTimeout(() => setShow(false), 450); try { sessionStorage.setItem('tj:splash', '1'); } catch { /* ok */ } };
+  useEffect(() => { if (!show || gated) return; const t = window.setTimeout(close, 3600); return () => window.clearTimeout(t); }, [show, gated]);
   // depois de entrar ou criar a conta: mostra de novo, já com o nome
   useEffect(() => { const f = () => { setLeaving(false); setShow(true); }; addEventListener('tj:hello', f); return () => removeEventListener('tj:hello', f); }, []);
-  useEffect(() => { if (!show) return; const t = window.setTimeout(close, 3600); return () => window.clearTimeout(t); }, [show]);
-  if (!show) return null;
+  if (!show || gated) return null;
   const t = TEXT[(d.settings.lang as Lang) || deviceLang()] ?? TEXT.pt;
   const name = d.settings.name.trim().split(/\s+/)[0];
   return (

@@ -35,7 +35,7 @@ let sb: SupabaseClient | null = null;
 const client = () => (sb ??= createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'tj-auth' } }));
 
 // ---------- estado (para a tela) ----------
-export interface CloudState { user: { id: string; email: string } | null; status: 'off' | 'idle' | 'syncing' | 'error' | 'offline'; last?: number; error?: string }
+export interface CloudState { user: { id: string; email: string } | null; status: 'off' | 'idle' | 'syncing' | 'error' | 'offline'; checked?: boolean; last?: number; error?: string }
 let state: CloudState = { user: null, status: 'off' };
 const subs = new Set<() => void>();
 const set = (p: Partial<CloudState>) => { state = { ...state, ...p }; subs.forEach((f) => f()); };
@@ -92,8 +92,8 @@ export async function initCloud(hooks: { get: () => Data; put: (d: Data) => void
   if (!cloudAvailable) return;
   set({ status: 'idle' });
   const c = client();
-  const { data } = await c.auth.getSession();
-  await onSession(data.session);
+  try { const { data } = await c.auth.getSession(); await onSession(data.session); }
+  catch { set({ checked: true }); }
   c.auth.onAuthStateChange((_e, s) => { if ((s?.user.id ?? null) !== (state.user?.id ?? null)) void onSession(s); });
   addEventListener('online', () => queueSync(500));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') queueSync(300); });
@@ -101,7 +101,7 @@ export async function initCloud(hooks: { get: () => Data; put: (d: Data) => void
 }
 
 async function onSession(s: Session | null) {
-  set({ user: s ? { id: s.user.id, email: s.user.email ?? '' } : null, error: undefined });
+  set({ user: s ? { id: s.user.id, email: s.user.email ?? '' } : null, error: undefined, checked: true });
   if (s) queueSync(0);
 }
 
@@ -216,6 +216,7 @@ export async function signOut(clear = true) {
   await client().auth.signOut();
   writeMark(null);
   if (clear) putLocal(emptyData());
+  try { sessionStorage.removeItem('tj:splash'); } catch { /* ok */ }
   set({ user: null, status: 'idle' });
 }
 /** Apaga a conta e tudo dela na nuvem. */

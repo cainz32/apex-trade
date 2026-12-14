@@ -1,6 +1,6 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Cloud, CloudOff, LogOut, RefreshCw } from 'lucide-react';
-import { setSettings, getData } from '../lib/store';
+import { setSettings } from '../lib/store';
 import { changePassword, cloudAvailable, cloudState, deleteAccount, onCloud, resetPassword, signIn, signOut, signUp, syncNow } from '../lib/cloud';
 
 export const useCloud = () => useSyncExternalStore(onCloud, cloudState, cloudState);
@@ -18,7 +18,7 @@ export function CloudLogin({ onDone }: { onDone?: () => void }) {
     if (err) { setNote(err); return; }
     if (mode === 'up' && name.trim()) setSettings({ name: name.trim() });
     onDone?.();
-    window.setTimeout(() => { if (getData().settings.name || mode === 'up') dispatchEvent(new Event('tj:hello')); }, 1200);
+    dispatchEvent(new Event('tj:hello'));
   };
   return (
     <form className="cl-form" onSubmit={(e) => { e.preventDefault(); void go(); }}>
@@ -60,22 +60,18 @@ export default function CloudCard() {
   );
 }
 
-/** Primeira visita ao site: entrar, criar conta ou usar só neste aparelho. */
+/** No site: sem conta, não entra. Toda visita sem login cai aqui (entrar ou criar conta). */
 export function Welcome() {
   const c = useCloud();
-  const [skip, setSkip] = useState(() => { try { return localStorage.getItem('tj:welcomed') === '1'; } catch { return true; } });
-  useEffect(() => { if (c.user) { try { localStorage.setItem('tj:welcomed', '1'); } catch { /* ok */ } } }, [c.user]);
-  if (!cloudAvailable || c.user || skip || window.tj?.web !== 'browser') return null;
-  const local = () => { try { localStorage.setItem('tj:welcomed', '1'); } catch { /* ok */ } setSkip(true); };
+  if (!cloudAvailable || c.user || window.tj?.web !== 'browser') return null;
   return (
     <div className="welcome-bg">
-      <div className="welcome panel">
-        <div className="wl-brand"><i className="mark" /><b>Trade<em>Journal</em></b></div>
+      {c.checked && <div className="welcome panel">
+        <div className="wl-brand"><i className="mark" /><b>Trade<em>Review</em></b></div>
         <h2>Seu diário de trading, em qualquer lugar.</h2>
-        <p className="muted">Registre operações, veja o gráfico de cada entrada e saída, acompanhe suas mesas e evolua. Crie sua conta grátis: seus dados são só seus.</p>
-        <CloudLogin onDone={local} />
-        <button className="link sm" onClick={local}>Usar sem conta (fica só neste aparelho)</button>
-      </div>
+        <p className="muted">Registre operações, veja o gráfico de cada entrada e saída, acompanhe suas mesas e evolua. Entre ou crie sua conta grátis: seus dados são só seus.</p>
+        <CloudLogin />
+      </div>}
     </div>
   );
 }
