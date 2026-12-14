@@ -89,10 +89,10 @@ export function ProfileMenu({ onSettings }: { onSettings: () => void }) {
     if (!f) return;
     const img = new Image(); const url = URL.createObjectURL(f);
     img.onload = () => {
-      const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+      const S = 192, cv = document.createElement('canvas'); cv.width = cv.height = S;
       const k = Math.max(S / img.width, S / img.height), w = img.width * k, h = img.height * k;
       cv.getContext('2d')!.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
-      setSettings({ avatar: cv.toDataURL('image/jpeg', 0.82) }); URL.revokeObjectURL(url);
+      setSettings({ avatar: cv.toDataURL('image/jpeg', 0.88) }); URL.revokeObjectURL(url);
     };
     img.src = url;
   };

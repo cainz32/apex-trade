@@ -59,12 +59,12 @@ export function matchImage(src: string): Promise<{ theme: ThemeName; accent: str
   });
 }
 
-/** Reduz a imagem de fundo para caber no arquivo do diário (máx. 1920 px, JPEG). */
-export function shrinkImage(file: File, max = 1920): Promise<string> {
+/** Reduz a imagem de fundo para caber no arquivo do diário (máx. 2560 px, JPEG de alta qualidade). */
+export function shrinkImage(file: File, max = 2560): Promise<string> {
   return new Promise((ok, fail) => {
     const rd = new FileReader();
     rd.onerror = () => fail(new Error('não li a imagem'));
-    rd.onload = () => { const img = new Image(); img.onerror = () => fail(new Error('imagem inválida')); img.onload = () => { const k = Math.min(1, max / img.width); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.82)); }; img.src = String(rd.result); };
+    rd.onload = () => { const img = new Image(); img.onerror = () => fail(new Error('imagem inválida')); img.onload = () => { const k = Math.min(1, max / img.width); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL("image/jpeg", 0.9)); }; img.src = String(rd.result); };
     rd.readAsDataURL(file);
   });
 }
