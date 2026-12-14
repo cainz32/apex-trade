@@ -37,11 +37,12 @@ export type Particle = 'none' | 'snow' | 'stars' | 'bokeh';
 export interface Look { theme: ThemeName; accent: string; win: string; loss: string; be: string;
   /** Fundo: '' nenhum, 'scene' (cena original), 'image' (sua foto/link), 'video' (seu vídeo). */
   bgKind: '' | 'scene' | 'image' | 'video'; scene?: string; bg?: string; video?: string;
-  bgDim: number; bgBlur: boolean; blur: number; glass: number; particles: Particle; motion: boolean; parallax: boolean; autoMatch: boolean; beBand: number }
+  bgDim: number; bgBlur: boolean; blur: number; glass: number; particles: Particle; motion: boolean; parallax: boolean; autoMatch: boolean; beBand: number; cursor?: string }
 export interface SavedLook { id: string; name: string; look: Look }
 export interface Settings { currency: string; monthGoal: number; maxTradesDay: number; maxLossDay: number; name: string; apexSync: boolean;
   look: Look; looks?: SavedLook[]; checklist: string[]; hideApexBanner?: boolean;
   /** Idioma da saudação (pt, en, es). */ lang?: string;
+  /** Foto do perfil (pequena, já reduzida). */ avatar?: string;
   /** No site: só procura o Apex depois que a pessoa pediu (evita pedir permissão a quem não usa o Apex). */ apexWeb?: boolean; lockOnLimit?: boolean }
 /** Uma linha da nota de estudo; com t (segundos) ela fica presa a um momento do vídeo. */
 export interface NoteLine { id: string; text: string; t?: number }

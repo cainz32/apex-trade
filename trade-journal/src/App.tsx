@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BarChart3, BookOpen, Building2, ChevronsLeft, ChevronsRight, GraduationCap, LayoutDashboard, Menu, NotebookPen, Palette, Plus, Settings, SlidersHorizontal, Star, Upload, Wallet, X, Cloud, CloudOff } from 'lucide-react';
+import { BarChart3, BookOpen, Building2, ChevronsLeft, ChevronsRight, GraduationCap, LayoutDashboard, Menu, NotebookPen, Palette, Plus, Settings, SlidersHorizontal, Star, Upload, Wallet, X } from 'lucide-react';
 import { getData, isReady, loadData, useData, type Trade } from './lib/store';
 import { syncApex } from './lib/importers';
 import { prefetchCandles } from './lib/tradeCandles';
@@ -22,9 +22,8 @@ import Coach from './components/Coach';
 import Backdrop from './components/Backdrop';
 import LookModal from './components/LookModal';
 import FiltersModal from './components/FiltersModal';
-import { Welcome, useCloud } from './components/CloudCard';
+import { Welcome, useCloud, ProfileMenu } from './components/CloudCard';
 import Splash from './components/Splash';
-import { cloudAvailable } from './lib/cloud';
 
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard }, { id: 'diario', label: 'Diário', icon: NotebookPen },
@@ -95,15 +94,15 @@ export default function App() {
     <div className="app2">
       <Backdrop look={d.settings.look} />
       <header className="topnav">
-        <button className="brand2" onClick={() => setPage('dashboard')}><i className="mark" /><span>Trade<em>Journal</em></span></button>
+        <button className="brand2" onClick={() => setPage('dashboard')}><i className="mark" /><span>Trade<em>Review</em></span></button>
         <nav>{NAV.map((n) => <button key={n.id} className={page === n.id ? 'on' : ''} onClick={() => setPage(n.id)}><n.icon size={14} />{n.label}</button>)}</nav>
         <span className="sp" />
         <button className={`tn-btn ${nf ? 'on' : ''}`} onClick={() => setFilters(true)} title="Filtros"><SlidersHorizontal size={15} />{nf > 0 && <em>{nf}</em>}</button>
         <button className="tn-btn" onClick={() => setLook((v) => !v)} title="Aparência"><Palette size={15} /></button>
         <button className={`tn-btn ${page === 'importar' ? 'on' : ''}`} onClick={() => setPage('importar')} title="Importar"><Upload size={15} /></button>
         <button className={`tn-btn ${page === 'config' ? 'on' : ''}`} onClick={() => setPage('config')} title="Configurações"><Settings size={15} /></button>
-        {cloudAvailable && <button className={`tn-btn cl-btn ${cloud.user ? `in ${cloud.status}` : ''}`} onClick={() => setPage('config')} title={cloud.user ? `Conta: ${cloud.user.email}` : 'Entrar na conta'}>{cloud.user ? <Cloud size={15} /> : <CloudOff size={15} />}</button>}
         <button className="primary sm" onClick={() => setNewTrade(true)} aria-label="Registrar trade"><Plus size={14} /><span className="tn-label">Registrar trade</span></button>
+        <ProfileMenu onSettings={() => setPage('config')} />
       </header>
       <div className={`body2 ${desk ? '' : 'no-desk'} ${rail ? '' : 'no-rail'}`}>
         {narrow ? null : desk ? <Desk filter={filter} setFilter={setFilter} onAccounts={() => setPage('prop')} onClose={() => tog('desk', false)} /> : <button className="reopen l" onClick={() => tog('desk', true)} title="Mostrar a mesa"><ChevronsRight size={14} /></button>}

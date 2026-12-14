@@ -79,6 +79,8 @@ export default function LookModal({ onClose }: { onClose: () => void }) {
             <small>EFEITOS</small>
             <div className="chips">{PARTS.map(([k, n]) => <button key={k} className={l.particles === k ? 'on' : ''} onClick={() => setLook({ particles: k })}>{n}</button>)}</div>
             <label className="look-row"><span>Movimento (nuvens, ondas, estrelas)</span><button className={`switch ${l.motion ? 'on' : ''}`} onClick={() => setLook({ motion: !l.motion })}><i /></button></label>
+            <div className="look-row"><span>Cursor do mouse</span></div>
+            <div className="chips">{([['normal', 'Padrão'], ['dot', 'Ponto'], ['ring', 'Anel'], ['cross', 'Mira'], ['big', 'Seta grande']] as const).map(([k, n]) => <button key={k} className={(l.cursor || 'normal') === k ? 'on' : ''} onClick={() => setLook({ cursor: k })}>{n}</button>)}</div>
             <label className="look-row"><span>Efeito 3D e rastro do mouse</span><button className={`switch ${l.parallax ? 'on' : ''}`} onClick={() => setLook({ parallax: !l.parallax })}><i /></button></label>
           </div>
         </>}

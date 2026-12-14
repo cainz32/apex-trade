@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
-import { Cloud, CloudOff, LogOut, RefreshCw } from 'lucide-react';
-import { setSettings } from '../lib/store';
+import { Camera, Cloud, CloudOff, LogOut, RefreshCw, Settings, UserRound } from 'lucide-react';
+import { setSettings, useData } from '../lib/store';
 import { changePassword, cloudAvailable, cloudState, deleteAccount, onCloud, resetPassword, signIn, signOut, signUp, syncNow } from '../lib/cloud';
 
 export const useCloud = () => useSyncExternalStore(onCloud, cloudState, cloudState);
@@ -72,6 +72,52 @@ export function Welcome() {
         <p className="muted">Registre operações, veja o gráfico de cada entrada e saída, acompanhe suas mesas e evolua. Entre ou crie sua conta grátis: seus dados são só seus.</p>
         <CloudLogin />
       </div>}
+    </div>
+  );
+}
+
+/** Ícone de perfil no topo: nome, e-mail, sincronizar, configurações e sair/trocar de conta. */
+export function ProfileMenu({ onSettings }: { onSettings: () => void }) {
+  const c = useCloud(); const d = useData();
+  const [open, setOpen] = useState(false);
+  if (!cloudAvailable) return null;
+  const name = d.settings.name.trim();
+  const initial = (name || c.user?.email || '?').charAt(0).toUpperCase();
+  const pic = d.settings.avatar;
+  const Av = ({ lg }: { lg?: boolean }) => pic ? <img className={`pf-av ${lg ? 'lg' : ''}`} src={pic} alt="" /> : <b className={`pf-av ${lg ? 'lg' : ''}`}>{initial}</b>;
+  const pickPhoto = (f?: File) => {
+    if (!f) return;
+    const img = new Image(); const url = URL.createObjectURL(f);
+    img.onload = () => {
+      const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S;
+      const k = Math.max(S / img.width, S / img.height), w = img.width * k, h = img.height * k;
+      cv.getContext('2d')!.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+      setSettings({ avatar: cv.toDataURL('image/jpeg', 0.82) }); URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  };
+  const status = c.status === 'syncing' ? 'Sincronizando…' : c.status === 'error' ? 'Erro ao sincronizar' : c.status === 'offline' ? 'Sem internet' : 'Em dia';
+  return (
+    <div className="pf-wrap">
+      <button className={`tn-btn pf-btn ${c.user ? `in ${c.status}` : ''}`} onClick={() => setOpen((o) => !o)} title={c.user ? `Conta: ${c.user.email}` : 'Entrar na conta'} aria-label="Perfil">
+        {c.user ? <Av /> : <UserRound size={16} />}
+      </button>
+      {open && <>
+        <div className="pf-shade" onClick={() => setOpen(false)} />
+        <div className="pf-menu panel" role="menu">
+          {c.user ? <>
+            <div className="pf-head"><label className="pf-pic" title="Trocar foto"><Av lg /><i><Camera size={12} /></i><input type="file" accept="image/*" hidden onChange={(e) => pickPhoto(e.target.files?.[0])} /></label><div><strong>{name || 'Minha conta'}</strong><small className="muted">{c.user.email}</small><small className={`cl-dot ${c.status}`}>{status}</small></div></div>
+            <label className="pf-item"><Camera size={15} /> {pic ? 'Trocar foto' : 'Colocar foto'}<input type="file" accept="image/*" hidden onChange={(e) => pickPhoto(e.target.files?.[0])} /></label>
+            {pic && <button onClick={() => setSettings({ avatar: undefined })}><UserRound size={15} /> Tirar foto</button>}
+            <button onClick={() => { void syncNow(); }}><RefreshCw size={15} /> Sincronizar agora</button>
+            <button onClick={() => { setOpen(false); onSettings(); }}><Settings size={15} /> Configurações</button>
+            <button className="danger" onClick={() => { if (confirm('Sair desta conta? Os dados saem deste aparelho, mas continuam na sua conta.')) { setOpen(false); void signOut(true); } }}><LogOut size={15} /> Sair / trocar de conta</button>
+          </> : <>
+            <div className="pf-head"><CloudOff size={18} /><div><strong>Sem conta</strong><small className="muted">Entre para usar em qualquer aparelho</small></div></div>
+            <button onClick={() => { setOpen(false); onSettings(); }}><Cloud size={15} /> Entrar ou criar conta</button>
+          </>}
+        </div>
+      </>}
     </div>
   );
 }

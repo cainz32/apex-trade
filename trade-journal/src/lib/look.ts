@@ -33,6 +33,7 @@ export function applyLook(l: Look) {
   const has = (l.bgKind === 'scene' && l.scene) || (l.bgKind === 'image' && l.bg) || (l.bgKind === 'video' && l.video);
   if (has) r.dataset.bg = l.blur > 0 ? 'blur' : 'on'; else delete r.dataset.bg;
   r.dataset.motion = l.motion ? 'on' : 'off';
+  if (l.cursor && l.cursor !== 'normal') r.dataset.cursor = l.cursor; else delete r.dataset.cursor;
   setBeBand(l.beBand);
 }
 
