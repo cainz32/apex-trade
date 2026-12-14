@@ -16,7 +16,7 @@ Os instaladores ficam em **[Releases](../../releases)**:
 - `linux-N`: Apex Terminal para Linux (AppImage e .deb)
 - `journal-N`: Trade Journal para Windows
 
-Trade Journal no navegador (PC e celular): **https://cainz32.github.io/trade-journal-site/**
+Trade Journal no navegador (PC e celular): **https://tradereview.pages.dev**
 
 ## Como os instaladores são gerados
 
